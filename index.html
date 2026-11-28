@@ -1,0 +1,3640 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DAYLOG">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>데이로그 (Daylog) - 스마트 학교생활 관리 플래너</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-muted: #f1f5f9;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --border-color: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-text: #4338ca;
+      --danger: #e11d48;
+      --danger-soft: #ffe4e6;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --sidebar-w: 250px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+    }
+
+    .sidebar-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 44px;
+      border-radius: 12px;
+      background: #fafafa;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .nav-list {
+      padding: 16px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-muted);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Mobile Header & Bottom Bar */
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      z-index: 30;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .mobile-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex: 1;
+      height: 100%;
+    }
+
+    .mobile-nav-item.active {
+      color: var(--primary);
+    }
+
+    /* Main Area */
+    .main-content {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      padding: 24px 28px 60px;
+      max-width: 100%;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 767px) {
+      .sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .mobile-bottom-nav { display: flex; }
+      .main-content {
+        margin-left: 0;
+        padding: 16px 14px 84px;
+      }
+    }
+
+    /* Common UI Components */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .page-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+    .btn-soft:hover { background: #e0e7ff; }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      color: var(--text-sub);
+    }
+    .btn-outline:hover { background: var(--bg-muted); color: var(--text-main); }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: #fff;
+    }
+    .btn-warning:hover { background: #d97706; }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .btn-danger-soft:hover { background: #fecdd3; }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .icon-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--bg-muted); color: var(--text-main); }
+    .icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+    /* Grid Systems */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-7 { grid-column: span 7; }
+
+    @media (max-width: 960px) {
+      .grid-12 { grid-template-columns: 1fr; }
+      .col-5, .col-6, .col-7 { grid-column: span 1; }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .dday-urgent { background: #e11d48; color: #fff; }
+    .dday-normal { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+    .dday-done { background: #e2e8f0; color: #475569; }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    /* Custom Checkbox */
+    .chk-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #fff;
+      transition: all 0.15s;
+    }
+    .chk-row:hover { border-color: #cbd5e1; }
+    .chk-row.checked {
+      background: #f8fafc;
+      opacity: 0.65;
+    }
+    .chk-row.checked .chk-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .chk-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .chk-left input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chk-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: keep-all;
+    }
+
+    /* Sub-tabs */
+    .segmented-tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      gap: 4px;
+    }
+    .seg-btn {
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      color: var(--text-sub);
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Calendar Grid */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-cell {
+      min-height: 76px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.12s;
+      overflow: hidden;
+    }
+    .cal-cell:hover { border-color: var(--primary); }
+    .cal-cell.empty { background: #f8fafc; border-color: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--primary); background: #f5f7ff; }
+    .cal-cell.selected { border: 2px solid var(--primary); background: #eef2ff; }
+    .cal-day-num {
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal-dot-item {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* Timetable Table */
+    .tt-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px;
+    }
+    .tt-table th {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding-bottom: 6px;
+    }
+    .tt-period {
+      width: 36px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .tt-cell-btn {
+      width: 100%;
+      padding: 10px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: transform 0.1s;
+    }
+    .tt-cell-btn:hover { transform: scale(1.03); }
+    .tt-cell-empty {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      color: #94a3b8;
+    }
+
+    /* Timer Card */
+    .timer-card {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .timer-digits {
+      font-size: 48px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      letter-spacing: 0.04em;
+      margin: 14px 0 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 16px; font-weight: 800; }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: 76px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    @media (min-width: 768px) {
+      .toast-box { bottom: 24px; }
+    }
+    .toast-msg {
+      background: #1e293b;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.2s ease;
+    }
+    .toast-msg.error { background: #e11d48; }
+    .toast-msg.success { background: #4f46e5; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      background: var(--bg-app);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+    }
+
+    /* Tutorial Modal & Steps */
+    .tutorial-dialog {
+      max-width: 560px;
+    }
+    .tutorial-step-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tutorial-dot {
+      height: 7px;
+      width: 7px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+    .tutorial-dot.active {
+      width: 22px;
+      background: var(--primary);
+    }
+    .tutorial-hero {
+      background: linear-gradient(135deg, #eef2ff, #fae8ff);
+      border: 1px solid #e0e7ff;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .tutorial-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-text);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tutorial-features {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tutorial-feat-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-sub);
+      background: var(--bg-app);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+    .tutorial-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 첨부된 DAYLOG 로고 SVG 재사용 심볼 -->
+<svg width="0" height="0" style="position:absolute;visibility:hidden;" aria-hidden="true">
+  <defs>
+    <g id="daylog-icon-artwork">
+      <!-- 뒤쪽 핑크 카드 -->
+      <rect x="34" y="15" width="44" height="40" rx="8" fill="#fbcfe8" />
+      <!-- 앞쪽 하늘색 체크 캘린더 -->
+      <rect x="23" y="10" width="44" height="40" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="3.5" />
+      <!-- 링 3개 -->
+      <rect x="31" y="4" width="5" height="10" rx="2.5" fill="#f9a8d4" />
+      <rect x="42.5" y="4" width="5" height="10" rx="2.5" fill="#f9a8d4" />
+      <rect x="54" y="4" width="5" height="10" rx="2.5" fill="#f9a8d4" />
+      <!-- 체크 표시 -->
+      <path d="M35 28 L42 35 L55 21" fill="none" stroke="#60a5fa" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- 하단 라인 -->
+      <line x1="31" y1="42" x2="47" y2="42" stroke="#f9a8d4" stroke-width="3" stroke-linecap="round" />
+      <line x1="31" y1="47" x2="57" y2="47" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" />
+      <!-- 왼쪽 속도선 -->
+      <line x1="9" y1="21" x2="16" y2="23" stroke="#f9a8d4" stroke-width="2.6" stroke-linecap="round" />
+      <line x1="8" y1="30" x2="15" y2="30" stroke="#93c5fd" stroke-width="2.6" stroke-linecap="round" />
+      <line x1="10" y1="39" x2="16" y2="37" stroke="#93c5fd" stroke-width="2.6" stroke-linecap="round" />
+      <!-- 오른쪽 반짝임 별 -->
+      <path d="M84 8 L86.4 13.6 L92 16 L86.4 18.4 L84 24 L81.6 18.4 L76 16 L81.6 13.6 Z" fill="#c4b5fd" stroke="#a78bfa" stroke-width="1.2" stroke-linejoin="round" />
+      <!-- DAYLOG 워드마크 -->
+      <text x="50" y="75" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18.5" font-weight="900" letter-spacing="0.4">
+        <tspan fill="#7cb2f8">DAY</tspan><tspan fill="#f49ac1">LOG</tspan>
+      </text>
+    </g>
+  </defs>
+</svg>
+
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand" id="brand-home-btn">
+        <div class="brand-logo">
+          <svg viewBox="0 0 100 84" width="44" height="38" role="img" aria-label="Daylog 로고">
+            <use href="#daylog-icon-artwork"></use>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>데이로그</h1>
+          <span>Daylog School Planner</span>
+        </div>
+      </div>
+      <button class="icon-btn" id="open-settings-desktop" data-action="open-settings-page" title="설정 및 데이터 관리">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+
+    <nav class="nav-list" id="desktop-nav">
+      <button class="nav-item active" data-tab="home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>홈 대시보드</span>
+      </button>
+      <button class="nav-item" data-tab="assessments">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>수행평가 & 시험</span>
+      </button>
+      <button class="nav-item" data-tab="groups">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>조별 수행평가</span>
+      </button>
+      <button class="nav-item" data-tab="timetable">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>시간표 & 준비물</span>
+      </button>
+      <button class="nav-item" data-tab="planner">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>AI 스마트 플래너</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="progress-box">
+        <div class="progress-header">
+          <span style="color: var(--text-sub);">오늘 학습 달성률</span>
+          <span id="sidebar-pct-text" style="color: var(--primary);">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="sidebar-pct-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="width:100%;" data-action="confirm-reset-all">전체 데이터 초기화</button>
+    </div>
+  </aside>
+
+  <!-- Mobile Top Header -->
+  <header class="mobile-header">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="brand" id="mobile-brand-btn">
+        <div class="brand-logo" style="width:42px;height:36px;">
+          <svg viewBox="0 0 100 84" width="38" height="32" role="img" aria-label="Daylog 로고">
+            <use href="#daylog-icon-artwork"></use>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 style="font-size:16px;">데이로그</h1>
+        </div>
+      </div>
+      <button class="icon-btn" id="open-settings-mobile" data-action="open-settings-page" title="설정">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span id="mobile-date-badge" style="font-size:11px;font-weight:700;background:#f1f5f9;padding:4px 9px;border-radius:999px;color:#475569;"></span>
+      <button class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" data-action="confirm-reset-all">초기화</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container" id="app-root"></div>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" id="mobile-nav">
+    <button class="mobile-nav-item active" data-tab="home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>홈</span>
+    </button>
+    <button class="mobile-nav-item" data-tab="assessments">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>수행·시험</span>
+    </button>
+    <button class="mobile-nav-item" data-tab="groups">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>조별과제</span>
+    </button>
+    <button class="mobile-nav-item" data-tab="timetable">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>시간·준비물</span>
+    </button>
+    <button class="mobile-nav-item" data-tab="planner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>AI플래너</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Universal Modal -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal-dialog" id="modal-dialog">
+    <div class="modal-header">
+      <h3 id="modal-title">제목</h3>
+      <button class="icon-btn" id="modal-close-btn" title="닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-box" id="toast-box"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  // =========================================================================
+  // 1. 과목별 지정 색상 팔레트 (13개 지정 과목 + 이외 과목 블랙 계열)
+  // =========================================================================
+  const SUBJECT_PALETTE = {
+    '국어': { bg: '#ffe4e6', text: '#be123c' },
+    '영어': { bg: '#e0f2fe', text: '#0369a1' },
+    '수학': { bg: '#e0e7ff', text: '#4338ca' },
+    '역사': { bg: '#fef3c7', text: '#b45309' },
+    '사회': { bg: '#ffedd5', text: '#c2410c' },
+    '과학': { bg: '#d1fae5', text: '#047857' },
+    '음악': { bg: '#f3e8ff', text: '#7e22ce' },
+    '미술': { bg: '#fce7f3', text: '#be185d' },
+    '체육': { bg: '#ccfbf1', text: '#0f766e' },
+    '종교': { bg: '#ede9fe', text: '#6d28d9' },
+    '자율': { bg: '#cffafe', text: '#0e7490' },
+    '정보': { bg: '#dbeafe', text: '#1d4ed8' },
+    '도덕': { bg: '#ecfccb', text: '#4d7c0f' }
+  };
+  const CUSTOM_SUBJECT_COLOR = { bg: '#18181b', text: '#ffffff' };
+  const PRESET_SUBJECTS = Object.keys(SUBJECT_PALETTE);
+  const DAYS_KR = ['일', '월', '화', '수', '목', '금', '토'];
+  const WEEKDAYS = ['월', '화', '수', '목', '금'];
+
+  // 온보딩 튜토리얼 5단계 정의
+  const TUTORIAL_STEPS = [
+    {
+      stepBadge: 'STEP 1 / 5 · 홈 대시보드',
+      title: '오늘 학교생활을 한눈에 파악하세요',
+      desc: '홈 대시보드에서는 오늘 날짜와 임박한 수행평가·시험 D-DAY, 오늘 요일의 시간표와 준비물, AI 학습 플랜 달성률을 한곳에서 확인할 수 있습니다.',
+      points: [
+        '마감일이 3일 이내(D-3 이하)로 다가온 수행평가와 시험은 붉은 배지로 눈에 띄게 강조됩니다.',
+        '오늘 챙겨야 할 준비물과 AI 학습 플랜을 홈 화면에서 바로 체크할 수 있습니다.'
+      ],
+      targetTab: 'home'
+    },
+    {
+      stepBadge: 'STEP 2 / 5 · 수행평가 & 시험 관리',
+      title: '캘린더로 수행평가를 관리하고 시험 범위를 추적하세요',
+      desc: '월별 캘린더에서 날짜별 일정을 필터링하고, 수행평가 준비 사항·링크·완료 여부를 관리할 수 있습니다. 시험 탭에서는 과목별 시험 범위와 공부 진행률(0~100%)을 기록합니다.',
+      points: [
+        '수행평가 등록 시 과목, 마감일, 내용, 준비물, 참고 URL을 함께 저장하고 클릭해 열 수 있습니다.',
+        '시험 과목별 진행률 슬라이더를 조절하면 전체 평균 공부 진행률이 자동으로 계산됩니다.'
+      ],
+      targetTab: 'assessments'
+    },
+    {
+      stepBadge: 'STEP 3 / 5 · 조별 수행평가 협업',
+      title: '조원 역할, 진행 단계, 공유 드라이브를 함께 관리하세요',
+      desc: '조별 수행평가 공간에서 조원 이름과 역할을 등록하고, 클릭 한 번으로 진행 단계를 전환하거나 단계명을 자유롭게 수정할 수 있습니다.',
+      points: [
+        '조원별 담당 업무를 배정하고 완료 체크박스로 팀 진행 상황을 실시간으로 파악하세요.',
+        '발표 링크, 자료 요약, 회의록을 공유 드라이브 공간에 깔끔하게 정리할 수 있습니다.'
+      ],
+      targetTab: 'groups'
+    },
+    {
+      stepBadge: 'STEP 4 / 5 · 시간표 & 자동 준비물 체크',
+      title: '요일별 시간표에 맞춰 준비물이 자동으로 나타납니다',
+      desc: '주간 시간표에 과목을 넣고 과목별 기본 준비물을 등록하면, 선택한 날짜와 요일에 따라 필요한 준비물이 자동으로 표시됩니다.',
+      points: [
+        '13개 필수 지정 과목은 고유 파스텔 배지로, 그 외 과목은 검정 계열 배지로 구분됩니다.',
+        '날짜별 추가 준비물도 직접 입력할 수 있으며, 체크한 항목은 자동으로 아래로 정렬됩니다.'
+      ],
+      targetTab: 'timetable'
+    },
+    {
+      stepBadge: 'STEP 5 / 5 · AI 스마트 플래너 & 타이머',
+      title: '일정에 맞춰 계획을 자동 생성하고 밀리면 재조정하세요',
+      desc: '공부 시간과 휴식 비율, 고정 일정, 수행평가 D-DAY, 시험 범위를 반영해 일일 학습 계획을 생성합니다. 계획이 밀렸을 때는 버튼 하나로 남은 시간에 맞춰 재조정할 수 있습니다.',
+      points: [
+        '일정 밀림 재조정 시 미완료 일정만 선택해 남은 시간과 집중 블록에 맞춰 자동 재배치합니다.',
+        '각 학습 블록의 [타이머] 버튼으로 집중 시간을 측정하고 완료 시 알림음으로 알려줍니다.'
+      ],
+      targetTab: 'planner'
+    }
+  ];
+
+  function getSubjectColor(subject) {
+    const name = (subject || '').trim();
+    if (!name) return { bg: '#f1f5f9', text: '#64748b' };
+    return SUBJECT_PALETTE[name] || CUSTOM_SUBJECT_COLOR;
+  }
+
+  function renderSubjectBadge(subject) {
+    const c = getSubjectColor(subject);
+    return `<span class="badge" style="background:${c.bg};color:${c.text};">${esc(subject || '미지정')}</span>`;
+  }
+
+  // =========================================================================
+  // 2. 유틸리티 함수 및 Web Audio 효과음
+  // =========================================================================
+  function esc(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function uid(prefix) {
+    return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function addDays(dateStr, offset) {
+    const d = new Date(dateStr + 'T00:00:00');
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function calcDDay(targetStr) {
+    const t0 = new Date(getTodayStr() + 'T00:00:00');
+    const t1 = new Date(targetStr + 'T00:00:00');
+    return Math.round((t1 - t0) / 86400000);
+  }
+
+  function formatDDay(diff) {
+    if (diff === 0) return 'D-DAY';
+    if (diff > 0) return `D-${diff}`;
+    return `D+${Math.abs(diff)}`;
+  }
+
+  function formatKrDate(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    return `${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS_KR[d.getDay()]})`;
+  }
+
+  function timeToMins(hhmm) {
+    const parts = (hhmm || '00:00').split(':').map(Number);
+    return (parts[0] || 0) * 60 + (parts[1] || 0);
+  }
+
+  function minsToTime(mins) {
+    const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(mins)));
+    return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+  }
+
+  function playChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.16);
+        osc.stop(ctx.currentTime + idx * 0.16 + 0.52);
+      });
+    } catch (e) {}
+  }
+
+  function toast(msg, type = 'success') {
+    const box = document.getElementById('toast-box');
+    if (!box) return;
+    const el = document.createElement('div');
+    el.className = `toast-msg ${type}`;
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.2s';
+      setTimeout(() => el.remove(), 200);
+    }, 2400);
+  }
+
+  // =========================================================================
+  // 3. 상태 관리 (샘플 없는 완전 빈 초기 상태 + localStorage 영구 저장)
+  // =========================================================================
+  const STORAGE_KEY = 'daylog_clean_v2';
+
+  function createEmptyState() {
+    return {
+      settings: {
+        userName: '',
+        apiKey: '',
+        tutorialDismissed: false
+      },
+      assessments: [],
+      exams: [],
+      groups: [],
+      timetable: {
+        '월': ['', '', '', '', '', '', ''],
+        '화': ['', '', '', '', '', '', ''],
+        '수': ['', '', '', '', '', '', ''],
+        '목': ['', '', '', '', '', '', ''],
+        '금': ['', '', '', '', '', '', '']
+      },
+      subjectSupplies: {},
+      dailySupplies: {},
+      planner: {
+        config: {
+          startTime: '17:00',
+          endTime: '23:00',
+          studyMins: 50,
+          breakMins: 10,
+          examNote: '',
+          fixedBlocks: []
+        },
+        aiSummary: '',
+        tasks: []
+      }
+    };
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.timetable) {
+          const base = createEmptyState();
+          return {
+            ...base,
+            ...parsed,
+            settings: {
+              ...base.settings,
+              ...(parsed.settings || {})
+            },
+            planner: {
+              ...base.planner,
+              ...(parsed.planner || {}),
+              config: {
+                ...base.planner.config,
+                ...((parsed.planner && parsed.planner.config) || {})
+              }
+            }
+          };
+        }
+      }
+    } catch (e) {
+      console.error('Storage load error:', e);
+    }
+    const empty = createEmptyState();
+    saveData(empty);
+    return empty;
+  }
+
+  let state = loadData();
+
+  function saveData(target = state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(target));
+    } catch (e) {
+      console.error('Storage save error:', e);
+    }
+    if (typeof state !== 'undefined' && state && state.planner) {
+      updateSidebarProgress();
+    }
+  }
+
+  // =========================================================================
+  // 4. UI 상태 & 모달/튜토리얼 헬퍼
+  // =========================================================================
+  const ui = {
+    tab: 'home',
+    assSubTab: 'assessments',
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+    calFilterDate: null,
+    selectedGroupId: null,
+    supplyDate: getTodayStr(),
+    tutorialOpen: false,
+    tutorialStep: 0,
+    timer: {
+      taskId: null,
+      totalSec: 50 * 60,
+      remainSec: 50 * 60,
+      running: false,
+      timerHandle: null
+    }
+  };
+
+  function openModal(title, bodyHtml, extraDialogClass = '') {
+    const backdrop = document.getElementById('modal-backdrop');
+    const dialog = document.getElementById('modal-dialog');
+    const titleEl = document.getElementById('modal-title');
+    const bodyEl = document.getElementById('modal-body');
+    if (!backdrop || !dialog || !titleEl || !bodyEl) return;
+
+    if (titleEl.parentElement) {
+      titleEl.parentElement.style.display = '';
+    }
+    dialog.className = `modal-dialog ${extraDialogClass}`.trim();
+    titleEl.textContent = title;
+    bodyEl.innerHTML = bodyHtml;
+    backdrop.classList.add('open');
+  }
+
+  function closeModal() {
+    const backdrop = document.getElementById('modal-backdrop');
+    const dialog = document.getElementById('modal-dialog');
+    const titleEl = document.getElementById('modal-title');
+    if (ui.tutorialOpen) {
+      dismissTutorial(false);
+      return;
+    }
+    if (titleEl && titleEl.parentElement) {
+      titleEl.parentElement.style.display = '';
+    }
+    if (dialog) dialog.className = 'modal-dialog';
+    if (backdrop) backdrop.classList.remove('open');
+  }
+
+  function dismissTutorial(markAsDismissed = true) {
+    ui.tutorialOpen = false;
+    if (markAsDismissed) {
+      state.settings.tutorialDismissed = true;
+      saveData();
+    }
+    const backdrop = document.getElementById('modal-backdrop');
+    const dialog = document.getElementById('modal-dialog');
+    const titleEl = document.getElementById('modal-title');
+    if (titleEl && titleEl.parentElement) {
+      titleEl.parentElement.style.display = '';
+    }
+    if (dialog) dialog.className = 'modal-dialog';
+    if (backdrop) backdrop.classList.remove('open');
+    if (ui.tab === 'settings') {
+      render();
+    }
+    if (markAsDismissed) {
+      toast('튜토리얼이 꺼졌습니다. 앱 이름 옆 설정에서 다시 볼 수 있습니다.');
+    }
+  }
+
+  function openTutorialModal(stepIndex = 0) {
+    const total = TUTORIAL_STEPS.length;
+    const clamped = Math.max(0, Math.min(total - 1, Number(stepIndex) || 0));
+    ui.tutorialStep = clamped;
+    ui.tutorialOpen = true;
+
+    const stepData = TUTORIAL_STEPS[clamped];
+    const isLast = clamped === total - 1;
+
+    openModal('데이로그 사용 튜토리얼', `
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+          <div class="tutorial-step-dots">
+            ${TUTORIAL_STEPS.map((_, idx) => `
+              <button type="button" class="tutorial-dot ${idx === clamped ? 'active' : ''}" data-action="tutorial-goto" data-step="${idx}" title="${idx + 1}단계로 이동"></button>
+            `).join('')}
+          </div>
+          <button type="button" class="btn btn-danger-soft btn-sm" data-action="tutorial-dismiss-now">튜토리얼 끄기</button>
+        </div>
+
+        <div class="tutorial-hero">
+          <span class="tutorial-badge">${esc(stepData.stepBadge)}</span>
+          <h4 style="font-size:17px;font-weight:800;margin-bottom:6px;color:#0f172a;">${esc(stepData.title)}</h4>
+          <p style="font-size:13px;color:#334155;line-height:1.55;">${esc(stepData.desc)}</p>
+        </div>
+
+        <div class="tutorial-features">
+          ${stepData.points.map(pt => `
+            <div class="tutorial-feat-item">
+              <span style="color:var(--primary);font-weight:800;">✓</span>
+              <span>${esc(pt)}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <button type="button" class="btn btn-soft btn-sm" data-action="tutorial-open-tab" data-tab="${stepData.targetTab}">
+            이 화면 바로 가보기 →
+          </button>
+        </div>
+
+        <div class="tutorial-footer">
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#475569;cursor:pointer;">
+            <input type="checkbox" id="tutorial-dont-show-chk" ${state.settings.tutorialDismissed ? 'checked' : ''} style="width:15px;height:15px;accent-color:var(--primary);" />
+            <span>다음 접속 시 자동 표시 안 함</span>
+          </label>
+          <div style="display:flex;gap:8px;">
+            ${clamped > 0 ? `<button type="button" class="btn btn-outline btn-sm" data-action="tutorial-prev">이전</button>` : ''}
+            ${!isLast ? `<button type="button" class="btn btn-outline btn-sm" data-action="tutorial-skip">건너뛰기</button>` : ''}
+            ${isLast
+              ? `<button type="button" class="btn btn-primary btn-sm" data-action="tutorial-finish">시작하기</button>`
+              : `<button type="button" class="btn btn-primary btn-sm" data-action="tutorial-next">다음</button>`
+            }
+          </div>
+        </div>
+      </div>
+    `, 'tutorial-dialog');
+
+    const titleEl = document.getElementById('modal-title');
+    if (titleEl && titleEl.parentElement) {
+      titleEl.parentElement.style.display = 'none';
+    }
+  }
+
+  function switchTab(tabName) {
+    const allowed = ['home', 'assessments', 'groups', 'timetable', 'planner', 'settings'];
+    if (!allowed.includes(tabName)) return;
+    ui.tab = tabName;
+
+    document.querySelectorAll('#desktop-nav .nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll('#mobile-nav .mobile-nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // =========================================================================
+  // 5. 날짜/요일 기반 자동 준비물 계산 헬퍼
+  // =========================================================================
+  function getSuppliesForDate(dateStr) {
+    const d = new Date((dateStr || getTodayStr()) + 'T00:00:00');
+    const dayKr = DAYS_KR[d.getDay()];
+    const daySchedule = state.timetable[dayKr] || [];
+    const uniqueSubjects = [...new Set(daySchedule.filter(s => s && s.trim() !== ''))];
+
+    if (!state.dailySupplies[dateStr]) {
+      state.dailySupplies[dateStr] = { checkedAuto: [], custom: [] };
+    }
+    const dayRecord = state.dailySupplies[dateStr];
+    const checkedAutoSet = new Set(dayRecord.checkedAuto || []);
+
+    const autoItems = [];
+    uniqueSubjects.forEach(subj => {
+      const items = state.subjectSupplies[subj] || [];
+      items.forEach(itemName => {
+        const autoId = `${subj}::${itemName}`;
+        autoItems.push({
+          id: autoId,
+          kind: 'auto',
+          subject: subj,
+          text: itemName,
+          completed: checkedAutoSet.has(autoId)
+        });
+      });
+    });
+
+    const customItems = (dayRecord.custom || []).map(c => ({
+      id: c.id,
+      kind: 'custom',
+      subject: '',
+      text: c.text,
+      completed: Boolean(c.completed)
+    }));
+
+    const combined = [...autoItems, ...customItems];
+    combined.sort((a, b) => Number(a.completed) - Number(b.completed));
+
+    return { dayKr, uniqueSubjects, list: combined };
+  }
+
+  function updateSidebarProgress() {
+    if (!state || !state.planner) return;
+    const studyTasks = (state.planner.tasks || []).filter(t => t.type === 'study');
+    const done = studyTasks.filter(t => t.completed).length;
+    const pct = studyTasks.length > 0 ? Math.round((done / studyTasks.length) * 100) : 0;
+    const txt = document.getElementById('sidebar-pct-text');
+    const bar = document.getElementById('sidebar-pct-bar');
+    if (txt) txt.textContent = `${pct}%`;
+    if (bar) bar.style.width = `${pct}%`;
+  }
+
+  function renderSettingsTab() {
+    const autoShow = !state.settings.tutorialDismissed;
+    return `
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">설정 및 데이터 관리</h2>
+          <p class="page-desc">온보딩 튜토리얼 다시 보기, 자동 표시 여부, 프로필 및 저장된 학교생활 데이터를 관리하세요.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- 튜토리얼 관리 카드 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">시작 튜토리얼 안내</h3>
+              <p style="font-size:12px;color:#64748b;margin-top:2px;">데이로그의 핵심 기능을 단계별로 다시 살펴볼 수 있습니다.</p>
+            </div>
+            <span class="badge" style="background:${autoShow ? '#d1fae5' : '#f1f5f9'};color:${autoShow ? '#047857' : '#475569'};">
+              ${autoShow ? '처음 접속 시 자동 표시 중' : '자동 표시 꺼짐'}
+            </span>
+          </div>
+
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px;">총 5단계 기능 가이드</div>
+            <p style="font-size:12px;color:#475569;line-height:1.5;">
+              홈 대시보드, 수행평가 & 시험 관리, 조별 수행평가, 시간표 & 준비물 체크, AI 스마트 플래너 & 타이머 사용법을 안내합니다.
+            </p>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="settings-tutorial-auto-chk" ${autoShow ? 'checked' : ''} style="width:17px;height:17px;accent-color:var(--primary);" />
+              <span>앱 접속 시 튜토리얼 자동 보기</span>
+            </label>
+            <button type="button" class="btn btn-primary" data-action="reopen-tutorial">튜토리얼 다시 보기</button>
+          </div>
+        </div>
+
+        <!-- 사용자 및 API 설정 카드 -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">사용자 및 AI 설정</h3>
+          </div>
+          <form id="settings-form">
+            <div class="form-group">
+              <label class="form-label">사용자 이름 (홈 화면에 표시)</label>
+              <input type="text" class="form-control" name="userName" value="${esc(state.settings.userName || '')}" placeholder="이름을 입력하세요 (예: 김지민)" />
+            </div>
+            <div class="form-group" style="background:#f5f7ff;padding:12px;border-radius:10px;border:1px solid #e0e7ff;">
+              <label class="form-label" style="color:#4338ca;">외부 AI API 키 (선택 사항)</label>
+              <p style="font-size:12px;color:#475569;margin-bottom:8px;">
+                API 키가 없어도 내장 로컬 스마트 스케줄링 엔진으로 계획 생성 및 일정 밀림 재조정이 정상 작동합니다.
+              </p>
+              <input type="password" class="form-control" name="apiKey" value="${esc(state.settings.apiKey || '')}" placeholder="sk-... 또는 AIzaSy... (선택)" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="submit" class="btn btn-primary">설정 저장</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- 데이터 백업 및 초기화 카드 -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">데이터 백업 및 초기화</h3>
+            <p style="font-size:12px;color:#64748b;margin-top:2px;">브라우저 저장소(<code>${STORAGE_KEY}</code>)에 저장된 데이터를 JSON으로 내보내거나 초기화할 수 있습니다.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft" data-action="export-json">데이터 백업 (JSON 다운로드)</button>
+          <button type="button" class="btn btn-primary" data-action="download-html-file">HTML 파일로 저장 (daylog.html)</button>
+          <button type="button" class="btn btn-danger-soft" data-action="confirm-reset-all">전체 데이터 초기화</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function openConfirmResetModal() {
+    openModal('전체 데이터 초기화 확인', `
+      <p style="font-size:14px;color:#334155;margin-bottom:16px;line-height:1.6;">
+        정말로 모든 데이터를 초기화하시겠습니까?<br/>
+        <span style="font-size:12px;color:#64748b;">등록하신 시간표, 수행평가, 시험, 조별과제, AI 플래너 일정이 모두 삭제됩니다.</span>
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+        <button type="button" class="btn btn-danger-soft" data-action="execute-reset-all">예, 전체 초기화합니다</button>
+      </div>
+    `);
+  }
+
+  // =========================================================================
+  // 6. 탭 1: 홈 대시보드 렌더링
+  // =========================================================================
+  function renderHome() {
+    const today = getTodayStr();
+    const dayKr = DAYS_KR[new Date().getDay()];
+    const todayClasses = state.timetable[dayKr] || [];
+    const hasTodayClasses = todayClasses.some(s => s && s.trim() !== '');
+    const { list: supplies } = getSuppliesForDate(today);
+    const doneSupplies = supplies.filter(s => s.completed).length;
+
+    const ddayCards = [];
+    state.assessments.filter(a => !a.completed).forEach(a => {
+      ddayCards.push({
+        type: '수행평가',
+        title: a.title,
+        subject: a.subject,
+        date: a.dueDate,
+        diff: calcDDay(a.dueDate)
+      });
+    });
+    state.exams.forEach(ex => {
+      const diff = calcDDay(ex.date);
+      if (diff >= -3) {
+        ddayCards.push({
+          type: '시험',
+          title: ex.title,
+          subject: '',
+          date: ex.date,
+          diff
+        });
+      }
+    });
+    ddayCards.sort((a, b) => a.diff - b.diff);
+
+    const studyTasks = (state.planner.tasks || []).filter(t => t.type !== 'break');
+    const doneStudy = studyTasks.filter(t => t.completed).length;
+    const greetingName = state.settings.userName ? `${esc(state.settings.userName)}님의 ` : '';
+
+    return `
+      <div class="card" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+        <div>
+          <span class="badge" style="background:#eef2ff;color:#4338ca;margin-bottom:8px;">${formatKrDate(today)}</span>
+          <h2 class="page-title">${greetingName}오늘의 학교생활</h2>
+          <p class="page-desc">수행평가 D-DAY와 오늘 시간표, 준비물, 학습 일정을 한눈에 관리하세요.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline" data-action="confirm-reset-all">전체 데이터 초기화</button>
+          <button class="btn btn-primary" data-goto="planner">AI 플래너 열기</button>
+        </div>
+      </div>
+
+      <!-- 임박한 D-DAY 섹션 -->
+      <div style="margin-bottom:22px;">
+        <div class="card-header" style="margin-bottom:10px;">
+          <h3 class="card-title">임박한 수행평가 & 시험 D-DAY</h3>
+          <button class="btn btn-soft btn-sm" data-goto="assessments">+ 일정 등록/관리</button>
+        </div>
+        ${ddayCards.length === 0 ? `
+          <div class="card">
+            <div class="empty-state">
+              <span>등록된 수행평가나 시험 일정이 없습니다.</span>
+              <button class="btn btn-soft btn-sm" data-goto="assessments">수행평가 · 시험 등록하러 가기</button>
+            </div>
+          </div>
+        ` : `
+          <div class="grid-3">
+            ${ddayCards.slice(0, 6).map(item => {
+              const urgent = item.diff <= 3;
+              return `
+                <div class="card" style="padding:16px;cursor:pointer;${urgent ? 'border-color:#fda4af;background:#fff1f2;' : ''}" data-goto="assessments">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="badge" style="background:#f1f5f9;color:#475569;">${item.type}</span>
+                      ${item.subject ? renderSubjectBadge(item.subject) : ''}
+                    </div>
+                    <span class="badge ${urgent ? 'dday-urgent' : 'dday-normal'}">${formatDDay(item.diff)}</span>
+                  </div>
+                  <div style="font-size:14px;font-weight:700;margin-bottom:4px;">${esc(item.title)}</div>
+                  <div style="font-size:12px;color:#64748b;">${formatKrDate(item.date)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+
+      <!-- 2컬럼 그리드: 오늘의 시간표 & 준비물 / 오늘의 AI 학습 플랜 -->
+      <div class="grid-2">
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- 오늘의 시간표 -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">오늘의 시간표 (${dayKr}요일)</h3>
+              <button class="btn btn-soft btn-sm" data-goto="timetable">시간표 설정</button>
+            </div>
+            ${(dayKr === '토' || dayKr === '일') ? `
+              <div class="empty-state">주말에는 정규 수업이 없습니다.</div>
+            ` : !hasTodayClasses ? `
+              <div class="empty-state">
+                <span>오늘(${dayKr}요일) 시간표가 아직 비어 있습니다.</span>
+                <button class="btn btn-soft btn-sm" data-goto="timetable">주간 시간표 등록하기</button>
+              </div>
+            ` : `
+              <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">
+                ${[0,1,2,3,4,5,6].map(i => {
+                  const subj = todayClasses[i] || '';
+                  const c = getSubjectColor(subj);
+                  return `
+                    <div style="border-radius:10px;padding:8px 4px;text-align:center;background:${subj ? c.bg : '#f8fafc'};color:${subj ? c.text : '#94a3b8'};border:1px solid ${subj ? 'transparent' : '#e2e8f0'};">
+                      <div style="font-size:10px;opacity:0.8;margin-bottom:3px;">${i + 1}교시</div>
+                      <div style="font-size:12px;font-weight:800;">${esc(subj || '-')}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- 오늘의 준비물 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">오늘 챙길 준비물 (${doneSupplies}/${supplies.length})</h3>
+                <p style="font-size:12px;color:#64748b;margin-top:2px;">시간표 연동 기본 준비물 및 직접 추가 항목</p>
+              </div>
+              <button class="btn btn-soft btn-sm" data-goto="timetable">준비물 관리</button>
+            </div>
+            ${supplies.length === 0 ? `
+              <div class="empty-state">
+                <span>오늘 등록된 준비물이 없습니다.</span>
+                <button class="btn btn-soft btn-sm" data-goto="timetable">과목별 준비물 등록하기</button>
+              </div>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${supplies.map(item => `
+                  <div class="chk-row ${item.completed ? 'checked' : ''}">
+                    <label class="chk-left">
+                      <input type="checkbox" ${item.completed ? 'checked' : ''} data-action="toggle-supply" data-date="${today}" data-id="${esc(item.id)}" data-kind="${item.kind}" />
+                      <span class="chk-text">${esc(item.text)}</span>
+                    </label>
+                    ${item.kind === 'auto' ? renderSubjectBadge(item.subject) : '<span class="badge" style="background:#f1f5f9;color:#475569;">추가</span>'}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- 우측: 오늘의 AI 학습 플랜 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">오늘의 AI 학습 플랜</h3>
+              <p style="font-size:12px;color:#64748b;margin-top:2px;">완료 ${doneStudy}개 / 남은 일정 ${studyTasks.length - doneStudy}개</p>
+            </div>
+            <button class="btn btn-soft btn-sm" data-goto="planner">플래너 & 타이머</button>
+          </div>
+          ${studyTasks.length === 0 ? `
+            <div class="empty-state">
+              <span>생성된 학습 일정이 없습니다.</span>
+              <button class="btn btn-soft btn-sm" data-goto="planner">AI 플래너에서 일정 만들기</button>
+            </div>
+          ` : `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${studyTasks.map(t => `
+                <div class="chk-row ${t.completed ? 'checked' : ''}">
+                  <label class="chk-left">
+                    <input type="checkbox" ${t.completed ? 'checked' : ''} data-action="toggle-planner-task" data-id="${t.id}" />
+                    <div style="min-width:0;">
+                      <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap;">
+                        <span style="font-size:11px;font-weight:700;color:#4338ca;background:#eef2ff;padding:2px 6px;border-radius:6px;">${t.start}~${t.end}</span>
+                        ${t.type === 'study' ? renderSubjectBadge(t.subject) : '<span class="badge" style="background:#fef3c7;color:#b45309;">고정일정</span>'}
+                      </div>
+                      <div class="chk-text">${esc(t.title)}</div>
+                    </div>
+                  </label>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 7. 탭 2: 수행평가 & 시험 관리 렌더링
+  // =========================================================================
+  function renderAssessmentsTab() {
+    return `
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">수행평가 일정 & 시험 관리</h2>
+          <p class="page-desc">월별 캘린더로 일정을 확인하고 D-DAY 및 과목별 시험 범위 진도율을 관리하세요.</p>
+        </div>
+        <div class="segmented-tabs">
+          <button class="seg-btn ${ui.assSubTab === 'assessments' ? 'active' : ''}" data-action="set-ass-subtab" data-subtab="assessments">수행평가 캘린더·목록</button>
+          <button class="seg-btn ${ui.assSubTab === 'exams' ? 'active' : ''}" data-action="set-ass-subtab" data-subtab="exams">시험 D-DAY & 범위</button>
+        </div>
+      </div>
+      ${ui.assSubTab === 'assessments' ? renderAssessmentsView() : renderExamsView()}
+    `;
+  }
+
+  function renderAssessmentsView() {
+    const y = ui.calYear;
+    const m = ui.calMonth;
+    const firstDay = new Date(y, m, 1).getDay();
+    const totalDays = new Date(y, m + 1, 0).getDate();
+    const todayStr = getTodayStr();
+
+    const mapByDate = {};
+    state.assessments.forEach(a => {
+      if (!mapByDate[a.dueDate]) mapByDate[a.dueDate] = [];
+      mapByDate[a.dueDate].push({ title: a.title, subject: a.subject, completed: a.completed });
+    });
+    state.exams.forEach(ex => {
+      if (!mapByDate[ex.date]) mapByDate[ex.date] = [];
+      mapByDate[ex.date].push({ title: `[시험] ${ex.title}`, subject: '시험', completed: false });
+    });
+
+    let cellsHtml = '';
+    for (let i = 0; i < firstDay; i++) {
+      cellsHtml += `<div class="cal-cell empty"></div>`;
+    }
+    for (let d = 1; d <= totalDays; d++) {
+      const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const items = mapByDate[dateStr] || [];
+      const isToday = dateStr === todayStr;
+      const isSel = dateStr === ui.calFilterDate;
+      cellsHtml += `
+        <div class="cal-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" data-action="select-cal-date" data-date="${dateStr}">
+          <div class="cal-day-num">
+            <span>${d}</span>
+            ${items.length > 0 ? `<span style="font-size:10px;color:var(--primary);">${items.length}</span>` : ''}
+          </div>
+          <div>
+            ${items.slice(0, 2).map(it => {
+              const c = it.subject === '시험' ? { bg: '#fef3c7', text: '#b45309' } : getSubjectColor(it.subject);
+              return `<div class="cal-dot-item" style="background:${c.bg};color:${c.text};${it.completed ? 'text-decoration:line-through;opacity:0.5;' : ''}">${esc(it.title)}</div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    let list = [...state.assessments];
+    if (ui.calFilterDate) {
+      list = list.filter(a => a.dueDate === ui.calFilterDate);
+    }
+    list.sort((a, b) => {
+      if (a.completed !== b.completed) return Number(a.completed) - Number(b.completed);
+      return calcDDay(a.dueDate) - calcDDay(b.dueDate);
+    });
+
+    return `
+      <div class="grid-12">
+        <div class="card col-7">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 class="card-title">${y}년 ${m + 1}월</h3>
+              ${ui.calFilterDate ? `
+                <button class="btn btn-soft btn-sm" data-action="clear-cal-filter">${ui.calFilterDate} 필터 해제 (전체 보기)</button>
+              ` : ''}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-outline btn-sm" data-action="cal-prev">◀ 이전달</button>
+              <button class="btn btn-outline btn-sm" data-action="cal-today">오늘</button>
+              <button class="btn btn-outline btn-sm" data-action="cal-next">다음달 ▶</button>
+            </div>
+          </div>
+          <div class="cal-weekdays">
+            <div style="color:#e11d48;">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div style="color:#0284c7;">토</div>
+          </div>
+          <div class="cal-grid">${cellsHtml}</div>
+        </div>
+
+        <div class="col-5" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-header" style="margin-bottom:0;">
+            <h3 class="card-title">${ui.calFilterDate ? `${formatKrDate(ui.calFilterDate)} 일정` : '전체 수행평가'} (${list.length})</h3>
+            <button class="btn btn-primary btn-sm" data-action="open-ass-modal">+ 수행평가 등록</button>
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="card">
+              <div class="empty-state">
+                <span>${ui.calFilterDate ? '선택한 날짜에 등록된 수행평가가 없습니다.' : '등록된 수행평가가 없습니다. 새 수행평가를 등록해 보세요.'}</span>
+                <button class="btn btn-soft btn-sm" data-action="open-ass-modal">+ 첫 수행평가 등록하기</button>
+              </div>
+            </div>
+          ` : list.map(a => {
+            const diff = calcDDay(a.dueDate);
+            const urgent = !a.completed && diff <= 3;
+            return `
+              <div class="card" style="padding:16px;${a.completed ? 'opacity:0.65;background:#f8fafc;' : urgent ? 'border-color:#fda4af;background:#fff1f2;' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                  <label class="chk-left" style="align-items:flex-start;">
+                    <input type="checkbox" ${a.completed ? 'checked' : ''} data-action="toggle-ass" data-id="${a.id}" style="margin-top:3px;" />
+                    <div>
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+                        ${renderSubjectBadge(a.subject)}
+                        <span class="badge ${a.completed ? 'dday-done' : urgent ? 'dday-urgent' : 'dday-normal'}">${a.completed ? '완료됨' : formatDDay(diff)}</span>
+                        <span style="font-size:11px;color:#64748b;">${a.dueDate}</span>
+                      </div>
+                      <div class="chk-text" style="font-size:15px;">${esc(a.title)}</div>
+                    </div>
+                  </label>
+                  <div style="display:flex;gap:2px;flex-shrink:0;">
+                    <button class="icon-btn" data-action="edit-ass" data-id="${a.id}" title="수정">수정</button>
+                    <button class="icon-btn danger" data-action="delete-ass" data-id="${a.id}" title="삭제">삭제</button>
+                  </div>
+                </div>
+                ${a.content ? `<p style="font-size:12px;color:#475569;margin-top:8px;padding-left:27px;">${esc(a.content)}</p>` : ''}
+                <div style="margin-top:10px;padding-left:27px;display:flex;gap:8px;flex-wrap:wrap;">
+                  ${a.materials ? `<span class="badge" style="background:#fef3c7;color:#92400e;">준비물: ${esc(a.materials)}</span>` : ''}
+                  ${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm" style="text-decoration:none;">참고 링크 열기 ↗</a>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderExamsView() {
+    return `
+      <div>
+        <div class="card-header">
+          <h3 class="card-title">등록된 시험 일정 및 과목별 진도율</h3>
+          <button class="btn btn-primary btn-sm" data-action="open-exam-modal">+ 새 시험 일정 추가</button>
+        </div>
+
+        ${state.exams.length === 0 ? `
+          <div class="card">
+            <div class="empty-state">
+              <span>등록된 시험 일정이 없습니다. 중간고사나 기말고사 일정을 등록해 보세요.</span>
+              <button class="btn btn-soft btn-sm" data-action="open-exam-modal">+ 시험 일정 등록하기</button>
+            </div>
+          </div>
+        ` : state.exams.map(ex => {
+          const diff = calcDDay(ex.date);
+          const avg = ex.subjects.length > 0
+            ? Math.round(ex.subjects.reduce((s, x) => s + Number(x.progress || 0), 0) / ex.subjects.length)
+            : 0;
+          return `
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-header" style="border-bottom:1px solid #e2e8f0;padding-bottom:14px;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                    <span class="badge ${diff <= 7 ? 'dday-urgent' : 'dday-normal'}">${formatDDay(diff)}</span>
+                    <span style="font-size:12px;color:#64748b;">시험 시작일: ${formatKrDate(ex.date)}</span>
+                  </div>
+                  <h3 style="font-size:18px;font-weight:800;">${esc(ex.title)}</h3>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-soft btn-sm" data-action="open-exam-sub-modal" data-exam-id="${ex.id}">+ 과목/시험범위 추가</button>
+                  <button class="btn btn-danger-soft btn-sm" data-action="delete-exam" data-exam-id="${ex.id}">시험 삭제</button>
+                </div>
+              </div>
+
+              <div class="progress-box" style="margin-bottom:16px;">
+                <div class="progress-header">
+                  <span>전체 과목 평균 공부 진행 상황</span>
+                  <span style="color:var(--primary);">${avg}%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${avg}%;"></div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                ${ex.subjects.length === 0 ? `
+                  <div class="empty-state" style="grid-column:span 2;">
+                    <span>상단 '+ 과목/시험범위 추가' 버튼을 눌러 과목별 시험 범위를 입력하세요.</span>
+                  </div>
+                ` : ex.subjects.map(sub => `
+                  <div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#fff;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        ${renderSubjectBadge(sub.subject)}
+                        ${sub.examDate ? `<span style="font-size:11px;color:#64748b;">${sub.examDate}</span>` : ''}
+                      </div>
+                      <div style="display:flex;gap:4px;">
+                        <button class="icon-btn" data-action="edit-exam-sub" data-exam-id="${ex.id}" data-sub-id="${sub.id}">수정</button>
+                        <button class="icon-btn danger" data-action="delete-exam-sub" data-exam-id="${ex.id}" data-sub-id="${sub.id}">삭제</button>
+                      </div>
+                    </div>
+                    <div style="font-size:12px;background:#f8fafc;padding:10px;border-radius:8px;color:#334155;margin-bottom:10px;">
+                      <strong>시험 범위:</strong> ${esc(sub.scope)}
+                    </div>
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;">
+                        <span style="color:#64748b;">공부 진행률</span>
+                        <span style="color:var(--primary);">${sub.progress}%</span>
+                      </div>
+                      <input type="range" min="0" max="100" step="5" value="${sub.progress}" data-action="range-exam-progress" data-exam-id="${ex.id}" data-sub-id="${sub.id}" style="width:100%;accent-color:var(--primary);cursor:pointer;" />
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 8. 탭 3: 조별 수행평가 관리 렌더링
+  // =========================================================================
+  function renderGroupsTab() {
+    if (!ui.selectedGroupId && state.groups.length > 0) {
+      ui.selectedGroupId = state.groups[0].id;
+    }
+    const gp = state.groups.find(g => g.id === ui.selectedGroupId);
+
+    return `
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">조별 수행평가 협업 공간</h2>
+          <p class="page-desc">진행 단계, 조원 역할 분담, 조원별 담당 업무 및 공유 드라이브 자료를 관리하세요.</p>
+        </div>
+        <button class="btn btn-primary" data-action="open-group-modal">+ 새 조별 프로젝트</button>
+      </div>
+
+      ${state.groups.length > 0 ? `
+        <div class="pill-scroll">
+          ${state.groups.map(item => `
+            <button class="btn ${item.id === gp?.id ? 'btn-primary' : 'btn-outline'}" data-action="select-group" data-id="${item.id}">
+              [${esc(item.subject)}] ${esc(item.title)}
+            </button>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      ${!gp ? `
+        <div class="card">
+          <div class="empty-state">
+            <span>진행 중인 조별 수행평가가 없습니다. 새 조별 프로젝트를 생성해 보세요!</span>
+            <button class="btn btn-soft btn-sm" data-action="open-group-modal">+ 새 조별 프로젝트 만들기</button>
+          </div>
+        </div>
+      ` : `
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                ${renderSubjectBadge(gp.subject)}
+                <span class="badge" style="background:#d1fae5;color:#047857;">진행 단계: ${esc(gp.stages[gp.currentStage] || '진행중')}</span>
+              </div>
+              <h3 style="font-size:19px;font-weight:800;">${esc(gp.title)}</h3>
+              <p style="font-size:13px;color:#475569;margin-top:4px;"><strong>주제 및 진행 내용:</strong> ${esc(gp.topic)}</p>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-outline btn-sm" data-action="edit-group" data-id="${gp.id}">정보 수정</button>
+              <button class="btn btn-danger-soft btn-sm" data-action="delete-group" data-id="${gp.id}">삭제</button>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid #e2e8f0;padding-top:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span style="font-size:12px;font-weight:700;color:#475569;">단계별 진행 상황 (클릭하여 현재 단계 변경)</span>
+              <button class="btn btn-soft btn-sm" data-action="edit-stages" data-id="${gp.id}">단계 수정/추가</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${gp.stages.map((st, idx) => {
+                const isCur = idx === gp.currentStage;
+                const isDone = idx < gp.currentStage;
+                return `
+                  <button class="btn btn-sm ${isCur ? 'btn-primary' : isDone ? 'btn-soft' : 'btn-outline'}" data-action="set-stage" data-id="${gp.id}" data-stage="${idx}">
+                    ${isDone ? '✓ ' : `${idx + 1}. `}${esc(st)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">조원 및 역할 분담 (${gp.members.length}명)</h3>
+                <button class="btn btn-soft btn-sm" data-action="open-member-modal" data-group-id="${gp.id}">+ 조원 추가</button>
+              </div>
+              ${gp.members.length === 0 ? `
+                <div class="empty-state">등록된 조원이 없습니다. 조원 이름과 역할을 추가하세요.</div>
+              ` : `
+                <div class="grid-2" style="gap:10px;">
+                  ${gp.members.map(m => `
+                    <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;background:#f8fafc;">
+                      <div style="min-width:0;">
+                        <div style="font-size:13px;font-weight:700;">${esc(m.name)}</div>
+                        <div style="font-size:11px;color:#64748b;">${esc(m.role)}</div>
+                      </div>
+                      <div style="display:flex;gap:2px;">
+                        <button class="icon-btn" data-action="edit-member" data-group-id="${gp.id}" data-member-id="${m.id}">수정</button>
+                        <button class="icon-btn danger" data-action="delete-member" data-group-id="${gp.id}" data-member-id="${m.id}">삭제</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">조원별 담당 업무 (${gp.tasks.filter(t => t.completed).length}/${gp.tasks.length} 완료)</h3>
+                <button class="btn btn-primary btn-sm" data-action="open-gtask-modal" data-group-id="${gp.id}">+ 업무 배정</button>
+              </div>
+              ${gp.tasks.length === 0 ? `
+                <div class="empty-state">등록된 담당 업무가 없습니다.</div>
+              ` : `
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  ${gp.tasks.map(t => {
+                    const mem = gp.members.find(m => m.id === t.memberId);
+                    return `
+                      <div class="chk-row ${t.completed ? 'checked' : ''}">
+                        <label class="chk-left">
+                          <input type="checkbox" ${t.completed ? 'checked' : ''} data-action="toggle-gtask" data-group-id="${gp.id}" data-task-id="${t.id}" />
+                          <div>
+                            <span class="badge" style="background:#eef2ff;color:#4338ca;margin-bottom:3px;">${esc(mem ? mem.name : '미지정')}</span>
+                            <div class="chk-text">${esc(t.title)}</div>
+                          </div>
+                        </label>
+                        <button class="icon-btn danger" data-action="delete-gtask" data-group-id="${gp.id}" data-task-id="${t.id}">삭제</button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">공유 드라이브 & 자료 정리</h3>
+                <p style="font-size:12px;color:#64748b;margin-top:2px;">발표 링크, 참고 자료, 회의록을 조원들과 공유하세요.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" data-action="open-drive-modal" data-group-id="${gp.id}">+ 자료/메모 추가</button>
+            </div>
+            ${gp.drive.length === 0 ? `
+              <div class="empty-state">공유된 자료나 회의록이 없습니다. 링크나 회의 내용을 기록해 보세요.</div>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                ${gp.drive.map(d => `
+                  <div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#fff;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+                      <div>
+                        <div style="font-size:14px;font-weight:700;">${esc(d.title)}</div>
+                        ${d.author ? `<span style="font-size:11px;color:#64748b;">작성자: ${esc(d.author)}</span>` : ''}
+                      </div>
+                      <div style="display:flex;gap:4px;">
+                        <button class="icon-btn" data-action="edit-drive" data-group-id="${gp.id}" data-drive-id="${d.id}">수정</button>
+                        <button class="icon-btn danger" data-action="delete-drive" data-group-id="${gp.id}" data-drive-id="${d.id}">삭제</button>
+                      </div>
+                    </div>
+                    ${d.note ? `<p style="font-size:12px;background:#f8fafc;padding:10px;border-radius:8px;color:#334155;white-space:pre-line;margin-bottom:8px;">${esc(d.note)}</p>` : ''}
+                    ${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm" style="text-decoration:none;">공유 링크 열기 ↗</a>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `}
+    `;
+  }
+
+  // =========================================================================
+  // 9. 탭 4: 시간표 & 준비물 체크 렌더링
+  // =========================================================================
+  function renderTimetableTab() {
+    const selDate = ui.supplyDate;
+    const { dayKr, uniqueSubjects, list: supplies } = getSuppliesForDate(selDate);
+    const supplyEntries = Object.entries(state.subjectSupplies).filter(([_, arr]) => arr && arr.length > 0);
+
+    return `
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">주간 시간표 & 자동 준비물 체크</h2>
+          <p class="page-desc">시간표 과목과 기본 준비물을 등록하면 선택한 날짜의 요일에 맞춰 준비물이 자동 생성됩니다.</p>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="col-7" style="display:flex;flex-direction:column;gap:20px;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">주간 시간표 (칸 클릭 시 과목 등록/변경)</h3>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="tt-table">
+                <thead>
+                  <tr>
+                    <th class="tt-period">교시</th>
+                    ${WEEKDAYS.map(d => `<th>${d}요일</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[0,1,2,3,4,5,6].map(pIdx => `
+                    <tr>
+                      <td class="tt-period">${pIdx + 1}</td>
+                      ${WEEKDAYS.map(day => {
+                        const subj = (state.timetable[day] || [])[pIdx] || '';
+                        const c = getSubjectColor(subj);
+                        return `
+                          <td>
+                            <button class="tt-cell-btn ${subj ? '' : 'tt-cell-empty'}"
+                              style="${subj ? `background:${c.bg};color:${c.text};` : ''}"
+                              data-action="open-tt-cell" data-day="${day}" data-period="${pIdx}">
+                              ${esc(subj || '+')}
+                            </button>
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+              <span style="font-size:11px;font-weight:700;color:#64748b;margin-right:4px;">과목 색상:</span>
+              ${PRESET_SUBJECTS.map(s => renderSubjectBadge(s)).join('')}
+              <span class="badge" style="background:#1e293b;color:#fff;">기타과목(블랙)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">과목별 기본 준비물 등록</h3>
+                <p style="font-size:12px;color:#64748b;margin-top:2px;">해당 과목이 시간표에 있는 요일마다 준비물 목록에 자동으로 표시됩니다.</p>
+              </div>
+              <button class="btn btn-soft btn-sm" data-action="open-subj-supply-modal">+ 기본 준비물 추가</button>
+            </div>
+            ${supplyEntries.length === 0 ? `
+              <div class="empty-state">
+                <span>등록된 과목별 기본 준비물이 없습니다. 예) 수학 → 컴퍼스, 체육 → 체육복</span>
+                <button class="btn btn-soft btn-sm" data-action="open-subj-supply-modal">+ 첫 기본 준비물 등록하기</button>
+              </div>
+            ` : `
+              <div class="grid-2" style="gap:12px;">
+                ${supplyEntries.map(([subj, arr]) => `
+                  <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                      ${renderSubjectBadge(subj)}
+                      <button class="btn btn-sm" style="color:var(--primary);padding:2px 6px;" data-action="open-subj-supply-modal" data-subject="${esc(subj)}">+ 추가</button>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                      ${arr.map(item => `
+                        <span style="display:inline-flex;align-items:center;gap:4px;background:#f1f5f9;padding:4px 9px;border-radius:8px;font-size:12px;font-weight:600;">
+                          ${esc(item)}
+                          <button style="color:#94a3b8;font-weight:800;" data-action="remove-subj-supply" data-subject="${esc(subj)}" data-item="${esc(item)}">×</button>
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+
+        <div class="col-5">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">날짜별 준비물 체크리스트</h3>
+              <button class="btn btn-soft btn-sm" data-action="supply-today">오늘로 이동</button>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:12px;">
+              <button class="btn btn-outline btn-sm" data-action="supply-prev-day">◀</button>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input type="date" id="supply-date-picker" value="${selDate}" style="border:none;background:transparent;font-weight:800;font-size:14px;" />
+                <span class="badge" style="background:#eef2ff;color:#4338ca;">${dayKr}요일</span>
+              </div>
+              <button class="btn btn-outline btn-sm" data-action="supply-next-day">▶</button>
+            </div>
+
+            <div style="font-size:12px;color:#475569;margin-bottom:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>수업 과목:</strong>
+              ${uniqueSubjects.length > 0 ? uniqueSubjects.map(s => renderSubjectBadge(s)).join('') : '<span style="color:#94a3b8;">등록된 수업 없음</span>'}
+            </div>
+
+            <form id="custom-supply-form" style="display:flex;gap:8px;margin-bottom:14px;">
+              <input type="text" class="form-control" name="customText" required placeholder="이 날짜에 추가로 챙길 준비물 입력..." />
+              <button type="submit" class="btn btn-primary">추가</button>
+            </form>
+
+            ${supplies.length === 0 ? `
+              <div class="empty-state">
+                <span>이 날짜에 표시할 준비물이 없습니다.<br/>좌측에서 시간표와 과목별 준비물을 등록하거나 위 입력창에 직접 추가해 보세요.</span>
+              </div>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${supplies.map(item => `
+                  <div class="chk-row ${item.completed ? 'checked' : ''}">
+                    <label class="chk-left">
+                      <input type="checkbox" ${item.completed ? 'checked' : ''} data-action="toggle-supply" data-date="${selDate}" data-id="${esc(item.id)}" data-kind="${item.kind}" />
+                      <span class="chk-text">${esc(item.text)}</span>
+                    </label>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      ${item.kind === 'auto'
+                        ? renderSubjectBadge(item.subject)
+                        : `<span class="badge" style="background:#f1f5f9;color:#475569;">직접추가</span>
+                           <button class="icon-btn danger" data-action="delete-custom-supply" data-date="${selDate}" data-id="${item.id}">×</button>`
+                      }
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 10. 탭 5: AI 스마트 플래너 & 타이머 렌더링
+  // =========================================================================
+  function renderPlannerTab() {
+    const cfg = state.planner.config;
+    const tasks = state.planner.tasks || [];
+    const tState = ui.timer;
+    const activeTask = tasks.find(t => t.id === tState.taskId);
+
+    const mins = String(Math.floor(tState.remainSec / 60)).padStart(2, '0');
+    const secs = String(tState.remainSec % 60).padStart(2, '0');
+    const pct = tState.totalSec > 0 ? Math.round(((tState.totalSec - tState.remainSec) / tState.totalSec) * 100) : 0;
+
+    return `
+      <div class="page-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 class="page-title">AI 스마트 학습 플래너</h2>
+            <span class="badge" style="background:#eef2ff;color:#4338ca;">로컬 스마트 스케줄링 엔진 (API 키 없이 자동 분석)</span>
+          </div>
+          <p class="page-desc">수행평가 D-DAY와 시험 범위를 분석하여 공부·휴식 시간을 자동 배분하고, 일정이 밀리면 즉시 재조정합니다.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" data-action="generate-ai-plan">AI 맞춤 계획 생성</button>
+          <button class="btn btn-warning" data-action="open-reschedule-modal">일정 밀림 재조정</button>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="col-5" style="display:flex;flex-direction:column;gap:20px;">
+          <div class="timer-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:#c7d2fe;">집중 학습 타이머</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:#fff;" data-action="timer-preset" data-mins="25">25분</button>
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:#fff;" data-action="timer-preset" data-mins="50">50분</button>
+              </div>
+            </div>
+            <div class="timer-digits" id="timer-digits">${mins}:${secs}</div>
+            <div style="text-align:center;font-size:12px;color:#e0e7ff;margin-bottom:14px;">
+              ${activeTask ? `진행 중: [${esc(activeTask.subject)}] ${esc(activeTask.title)}` : '타임라인에서 [타이머] 버튼을 눌러 일정을 선택하세요'}
+            </div>
+            <div style="width:100%;height:6px;background:rgba(255,255,255,0.15);border-radius:999px;overflow:hidden;margin-bottom:16px;">
+              <div id="timer-bar" style="height:100%;background:#818cf8;width:${pct}%;transition:width 0.3s;"></div>
+            </div>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button class="btn" style="background:#6366f1;color:#fff;" data-action="timer-toggle">${tState.running ? '일시정지' : '시작'}</button>
+              <button class="btn" style="background:rgba(255,255,255,0.15);color:#fff;" data-action="timer-reset">초기화</button>
+              ${activeTask ? `<button class="btn" style="background:#10b981;color:#fff;" data-action="timer-complete-task">완료 체크</button>` : ''}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">공부 시간 및 고정 일정 설정</h3>
+            </div>
+            <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+              <div>
+                <label class="form-label">공부 시작 시간</label>
+                <input type="time" class="form-control" id="cfg-start" value="${cfg.startTime}" />
+              </div>
+              <div>
+                <label class="form-label">공부 종료 시간</label>
+                <input type="time" class="form-control" id="cfg-end" value="${cfg.endTime}" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">집중 공부 / 휴식 비율</label>
+              <select class="form-control" id="cfg-ratio">
+                <option value="50-10" ${cfg.studyMins === 50 ? 'selected' : ''}>50분 공부 + 10분 휴식 (표준)</option>
+                <option value="25-5" ${cfg.studyMins === 25 ? 'selected' : ''}>25분 공부 + 5분 휴식 (포모도로)</option>
+                <option value="80-15" ${cfg.studyMins === 80 ? 'selected' : ''}>80분 공부 + 15분 휴식 (심화)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">오늘 집중할 시험 범위 / 목표 입력</label>
+              <input type="text" class="form-control" id="cfg-exam-note" value="${esc(cfg.examNote || '')}" placeholder="예: 수학 미분법 중단원, 영어 5과 본문" />
+            </div>
+
+            <div style="border-top:1px solid #e2e8f0;padding-top:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="form-label" style="margin:0;">고정 일정 (학원, 식사 등)</span>
+                <button class="btn btn-soft btn-sm" data-action="open-fixed-modal">+ 고정 일정 추가</button>
+              </div>
+              ${(cfg.fixedBlocks || []).length === 0 ? `
+                <div style="font-size:12px;color:#94a3b8;">등록된 고정 일정이 없습니다.</div>
+              ` : `
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${cfg.fixedBlocks.map(fb => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:8px 12px;border-radius:8px;font-size:12px;border:1px solid #e2e8f0;">
+                      <span><strong>${fb.start}~${fb.end}</strong> ${esc(fb.title)}</span>
+                      <button class="icon-btn danger" data-action="delete-fixed" data-id="${fb.id}">×</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-7">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">오늘의 시간대별 학습 플랜</h3>
+                <p style="font-size:12px;color:#64748b;margin-top:2px;">완료 체크 및 각 블록별 타이머 실행이 가능합니다.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" data-action="open-manual-plan-modal">+ 직접 일정 추가</button>
+            </div>
+
+            ${state.planner.aiSummary ? `
+              <div style="background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;padding:12px 14px;border-radius:12px;font-size:12px;margin-bottom:14px;">
+                <strong>AI 분석 요약:</strong> ${esc(state.planner.aiSummary)}
+              </div>
+            ` : ''}
+
+            ${tasks.length === 0 ? `
+              <div class="empty-state">
+                <span>아직 생성된 학습 일정이 없습니다.<br/>좌측에서 공부 시간과 시험 범위를 입력한 뒤 <strong>'AI 맞춤 계획 생성'</strong> 버튼을 눌러 보세요.</span>
+                <button class="btn btn-primary btn-sm" data-action="generate-ai-plan">AI 맞춤 계획 생성하기</button>
+              </div>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${tasks.map(t => {
+                  if (t.type === 'break') {
+                    return `
+                      <div style="display:flex;justify-content:space-between;align-items:center;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:600;">
+                        <span><strong>${t.start} ~ ${t.end}</strong> &nbsp;|&nbsp; ${esc(t.title)}</span>
+                        <button class="icon-btn danger" data-action="delete-planner-task" data-id="${t.id}">×</button>
+                      </div>
+                    `;
+                  }
+                  const isFixed = t.type === 'fixed';
+                  const isActive = tState.taskId === t.id;
+                  return `
+                    <div class="chk-row ${t.completed ? 'checked' : ''}" style="${isActive ? 'border-color:var(--primary);background:#f5f7ff;' : isFixed ? 'background:#fffbeb;border-color:#fde68a;' : ''}">
+                      <label class="chk-left" style="align-items:flex-start;">
+                        <input type="checkbox" ${t.completed ? 'checked' : ''} data-action="toggle-planner-task" data-id="${t.id}" style="margin-top:3px;" />
+                        <div style="min-width:0;">
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                            <span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:${isFixed ? '#fef3c7' : '#eef2ff'};color:${isFixed ? '#b45309' : '#4338ca'};">${t.start} ~ ${t.end}</span>
+                            ${isFixed ? '<span class="badge" style="background:#fef3c7;color:#92400e;">고정일정</span>' : renderSubjectBadge(t.subject)}
+                          </div>
+                          <div class="chk-text">${esc(t.title)}</div>
+                          ${t.scope ? `<div style="font-size:11px;color:#64748b;margin-top:3px;">${esc(t.scope)}</div>` : ''}
+                        </div>
+                      </label>
+                      <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                        ${(!isFixed && !t.completed) ? `<button class="btn btn-soft btn-sm" data-action="start-task-timer" data-id="${t.id}">타이머</button>` : ''}
+                        <button class="icon-btn danger" data-action="delete-planner-task" data-id="${t.id}">삭제</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 11. AI 스마트 스케줄러 & 일정 밀림 재조정 로직
+  // =========================================================================
+  function generateAIPlan(isReschedule = false, customStart = null) {
+    const cfg = state.planner.config;
+    const startMins = timeToMins(customStart || cfg.startTime);
+    const endMins = timeToMins(cfg.endTime);
+
+    if (endMins - startMins < 20) {
+      toast('남은 공부 가능 시간이 20분 미만입니다. 종료 시간을 늦춰주세요.', 'error');
+      return;
+    }
+
+    let queue = [];
+    if (isReschedule) {
+      const remaining = (state.planner.tasks || []).filter(t => t.type === 'study' && !t.completed);
+      if (remaining.length === 0) {
+        toast('재조정할 미완료 학습 일정이 없습니다.');
+        return;
+      }
+      queue = remaining.map(t => ({ subject: t.subject, title: t.title, scope: t.scope }));
+    } else {
+      const pendingAss = state.assessments
+        .filter(a => !a.completed)
+        .sort((a, b) => calcDDay(a.dueDate) - calcDDay(b.dueDate));
+      pendingAss.forEach(a => {
+        queue.push({
+          subject: a.subject,
+          title: `[수행 ${formatDDay(calcDDay(a.dueDate))}] ${a.title}`,
+          scope: a.content ? a.content.slice(0, 50) : '수행평가 집중 준비'
+        });
+      });
+
+      const examSubs = [];
+      state.exams.forEach(ex => {
+        ex.subjects.forEach(s => examSubs.push(s));
+      });
+      examSubs.sort((a, b) => Number(a.progress) - Number(b.progress));
+      examSubs.forEach(s => {
+        queue.push({
+          subject: s.subject,
+          title: `[시험대비] ${s.subject} 개념 복습 및 문제풀이`,
+          scope: `범위: ${s.scope} (진도율 ${s.progress}%)`
+        });
+      });
+
+      if (cfg.examNote && cfg.examNote.trim()) {
+        queue.unshift({
+          subject: '자율',
+          title: `[중점 목표] ${cfg.examNote.trim()}`,
+          scope: '지정된 시험 범위 집중 학습'
+        });
+      }
+
+      if (queue.length === 0) {
+        const dayKr = DAYS_KR[new Date().getDay()];
+        const todaySubjs = [...new Set((state.timetable[dayKr] || []).filter(Boolean))];
+        const fallbackSubjs = todaySubjs.length > 0 ? todaySubjs : ['국어', '수학', '영어'];
+        fallbackSubjs.forEach(s => {
+          queue.push({ subject: s, title: `${s} 오늘 수업 복습 및 문제풀이`, scope: '교과서 및 노트 핵심 정리' });
+        });
+      }
+    }
+
+    const fixed = (cfg.fixedBlocks || [])
+      .map(f => ({ ...f, sMin: timeToMins(f.start), eMin: timeToMins(f.end) }))
+      .filter(f => f.eMin > startMins && f.sMin < endMins)
+      .sort((a, b) => a.sMin - b.sMin);
+
+    let studyDur = Number(cfg.studyMins) || 50;
+    let breakDur = Number(cfg.breakMins) || 10;
+
+    if (isReschedule && queue.length > 0) {
+      const fixedMins = fixed.reduce((acc, f) => acc + Math.max(0, Math.min(endMins, f.eMin) - Math.max(startMins, f.sMin)), 0);
+      const netAvail = (endMins - startMins) - fixedMins;
+      if (queue.length * (studyDur + breakDur) > netAvail) {
+        studyDur = Math.max(20, Math.floor(netAvail / queue.length) - 5);
+        breakDur = 5;
+      }
+    }
+
+    const resultTasks = [];
+    if (isReschedule) {
+      const doneOnes = (state.planner.tasks || []).filter(t => t.type === 'study' && t.completed);
+      resultTasks.push(...doneOnes);
+    }
+
+    let cursor = startMins;
+    let idx = 0;
+    const usedFixed = new Set();
+
+    while (cursor + 15 <= endMins && idx < queue.length) {
+      const hitFixed = fixed.find(f => !usedFixed.has(f.id) && f.sMin <= cursor + 5 && f.eMin > cursor);
+      if (hitFixed) {
+        resultTasks.push({
+          id: uid('pt'), start: hitFixed.start, end: hitFixed.end,
+          type: 'fixed', subject: '고정일정', title: hitFixed.title, scope: '', completed: false
+        });
+        usedFixed.add(hitFixed.id);
+        cursor = Math.max(cursor, hitFixed.eMin);
+        continue;
+      }
+
+      const nextFixed = fixed.find(f => !usedFixed.has(f.id) && f.sMin > cursor);
+      const limit = nextFixed ? Math.min(endMins, nextFixed.sMin) : endMins;
+      const avail = limit - cursor;
+
+      if (avail < 15) {
+        if (nextFixed) {
+          resultTasks.push({
+            id: uid('pt'), start: nextFixed.start, end: nextFixed.end,
+            type: 'fixed', subject: '고정일정', title: nextFixed.title, scope: '', completed: false
+          });
+          usedFixed.add(nextFixed.id);
+          cursor = nextFixed.eMin;
+          continue;
+        }
+        break;
+      }
+
+      const dur = Math.min(studyDur, avail);
+      const item = queue[idx++];
+      resultTasks.push({
+        id: uid('pt'),
+        start: minsToTime(cursor),
+        end: minsToTime(cursor + dur),
+        type: 'study',
+        subject: item.subject,
+        title: item.title,
+        scope: item.scope,
+        completed: false
+      });
+      cursor += dur;
+
+      if (idx < queue.length && cursor + breakDur <= limit) {
+        resultTasks.push({
+          id: uid('pt'),
+          start: minsToTime(cursor),
+          end: minsToTime(cursor + breakDur),
+          type: 'break',
+          subject: '휴식',
+          title: `${breakDur}분 휴식 및 스트레칭`,
+          scope: '',
+          completed: false
+        });
+        cursor += breakDur;
+      }
+    }
+
+    fixed.forEach(f => {
+      if (!usedFixed.has(f.id)) {
+        resultTasks.push({
+          id: uid('pt'), start: f.start, end: f.end,
+          type: 'fixed', subject: '고정일정', title: f.title, scope: '', completed: false
+        });
+      }
+    });
+
+    resultTasks.sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
+    state.planner.tasks = resultTasks;
+    state.planner.aiSummary = isReschedule
+      ? `${minsToTime(startMins)} 기준으로 미완료 ${queue.length}개 일정을 블록당 ${studyDur}분 집중 루틴으로 자동 재조정했습니다.`
+      : `가용 시간과 우선순위를 반영하여 총 ${queue.length}개의 맞춤형 학습 블록을 생성했습니다.`;
+
+    saveData();
+    render();
+    toast(isReschedule ? '남은 시간에 맞춰 일정이 재조정되었습니다!' : 'AI 맞춤 학습 계획이 생성되었습니다!');
+  }
+
+  // =========================================================================
+  // 12. 타이머 제어
+  // =========================================================================
+  function stopTimer() {
+    if (ui.timer.timerHandle) {
+      clearInterval(ui.timer.timerHandle);
+      ui.timer.timerHandle = null;
+    }
+    ui.timer.running = false;
+  }
+
+  function startTimerLoop() {
+    stopTimer();
+    ui.timer.running = true;
+    ui.timer.timerHandle = setInterval(() => {
+      if (ui.timer.remainSec > 0) {
+        ui.timer.remainSec--;
+        const dEl = document.getElementById('timer-digits');
+        const bEl = document.getElementById('timer-bar');
+        if (dEl) {
+          dEl.textContent = `${String(Math.floor(ui.timer.remainSec / 60)).padStart(2, '0')}:${String(ui.timer.remainSec % 60).padStart(2, '0')}`;
+        }
+        if (bEl && ui.timer.totalSec > 0) {
+          bEl.style.width = `${Math.round(((ui.timer.totalSec - ui.timer.remainSec) / ui.timer.totalSec) * 100)}%`;
+        }
+      } else {
+        stopTimer();
+        playChime();
+        toast('집중 학습 시간이 종료되었습니다! 잠시 휴식하세요.');
+        if (ui.tab === 'planner') render();
+      }
+    }, 1000);
+  }
+
+  // =========================================================================
+  // 13. 전역 이벤트 위임 (모든 버튼/폼/체크박스 100% 작동 보장)
+  // =========================================================================
+  document.addEventListener('click', (e) => {
+    if (e.target.id === 'modal-backdrop' || e.target.closest('#modal-close-btn')) {
+      closeModal();
+      return;
+    }
+
+    if (e.target.closest('#brand-home-btn') || e.target.closest('#mobile-brand-btn')) {
+      switchTab('home');
+      return;
+    }
+
+    const navBtn = e.target.closest('[data-tab]');
+    if (navBtn && !navBtn.dataset.action) {
+      switchTab(navBtn.dataset.tab);
+      return;
+    }
+
+    const gotoBtn = e.target.closest('[data-goto]');
+    if (gotoBtn) {
+      switchTab(gotoBtn.dataset.goto);
+      return;
+    }
+
+    const actEl = e.target.closest('[data-action]');
+    if (!actEl) return;
+    const action = actEl.dataset.action;
+
+    switch (action) {
+      case 'open-settings-page':
+        switchTab('settings');
+        break;
+
+      case 'reopen-tutorial':
+        openTutorialModal(0);
+        break;
+
+      case 'tutorial-prev':
+        openTutorialModal(ui.tutorialStep - 1);
+        break;
+
+      case 'tutorial-next':
+        openTutorialModal(ui.tutorialStep + 1);
+        break;
+
+      case 'tutorial-goto':
+        openTutorialModal(Number(actEl.dataset.step) || 0);
+        break;
+
+      case 'tutorial-dismiss-now':
+        dismissTutorial(true);
+        break;
+
+      case 'tutorial-skip':
+      case 'tutorial-finish': {
+        const chk = document.getElementById('tutorial-dont-show-chk');
+        if (chk && chk.checked) {
+          state.settings.tutorialDismissed = true;
+          saveData();
+        }
+        ui.tutorialOpen = false;
+        document.getElementById('modal-backdrop').classList.remove('open');
+        document.getElementById('modal-dialog').className = 'modal-dialog';
+        if (ui.tab === 'settings') render();
+        break;
+      }
+
+      case 'tutorial-open-tab': {
+        const targetTab = actEl.dataset.tab || 'home';
+        const chk = document.getElementById('tutorial-dont-show-chk');
+        if (chk && chk.checked) {
+          state.settings.tutorialDismissed = true;
+          saveData();
+        }
+        ui.tutorialOpen = false;
+        document.getElementById('modal-backdrop').classList.remove('open');
+        document.getElementById('modal-dialog').className = 'modal-dialog';
+        switchTab(targetTab);
+        break;
+      }
+
+      case 'export-json': {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `daylog-backup-${getTodayStr()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          toast('데이터 백업 파일(JSON)을 다운로드했습니다.');
+        } catch (err) {
+          toast('백업 파일 생성 중 오류가 발생했습니다.', 'error');
+        }
+        break;
+      }
+
+      case 'download-html-file': {
+        try {
+          const cleanHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([cleanHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'daylog.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          toast('daylog.html 파일로 저장되었습니다!');
+        } catch (err) {
+          toast('HTML 파일 저장 중 오류가 발생했습니다.', 'error');
+        }
+        break;
+      }
+
+      case 'confirm-reset-all':
+        openConfirmResetModal();
+        break;
+
+      case 'execute-reset-all':
+        stopTimer();
+        state = createEmptyState();
+        ui.selectedGroupId = null;
+        ui.calFilterDate = null;
+        ui.timer.taskId = null;
+        saveData();
+        closeModal();
+        render();
+        toast('모든 데이터가 초기화되었습니다.');
+        break;
+
+      case 'set-ass-subtab':
+        ui.assSubTab = actEl.dataset.subtab;
+        render();
+        break;
+
+      case 'cal-prev':
+        ui.calMonth--;
+        if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; }
+        render();
+        break;
+
+      case 'cal-next':
+        ui.calMonth++;
+        if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; }
+        render();
+        break;
+
+      case 'cal-today':
+        ui.calYear = new Date().getFullYear();
+        ui.calMonth = new Date().getMonth();
+        ui.calFilterDate = null;
+        render();
+        break;
+
+      case 'select-cal-date':
+        ui.calFilterDate = (ui.calFilterDate === actEl.dataset.date) ? null : actEl.dataset.date;
+        render();
+        break;
+
+      case 'clear-cal-filter':
+        ui.calFilterDate = null;
+        render();
+        break;
+
+      case 'open-ass-modal':
+      case 'edit-ass': {
+        const target = action === 'edit-ass' ? state.assessments.find(a => a.id === actEl.dataset.id) : null;
+        openModal(target ? '수행평가 수정' : '새 수행평가 등록', `
+          <form id="ass-form" data-edit-id="${target ? target.id : ''}">
+            <div class="form-group">
+              <label class="form-label">수행평가 이름 *</label>
+              <input type="text" class="form-control" name="title" required value="${esc(target?.title || '')}" placeholder="예: 미적분 탐구 보고서 제출" />
+            </div>
+            <div class="grid-2" style="gap:10px;margin-bottom:14px;">
+              <div>
+                <label class="form-label">과목 *</label>
+                <input type="text" class="form-control" name="subject" list="subj-list" required value="${esc(target?.subject || '')}" placeholder="선택 또는 직접 입력" />
+                <datalist id="subj-list">${PRESET_SUBJECTS.map(s => `<option value="${s}">`).join('')}</datalist>
+              </div>
+              <div>
+                <label class="form-label">마감 날짜 *</label>
+                <input type="date" class="form-control" name="dueDate" required value="${target?.dueDate || ui.calFilterDate || getTodayStr()}" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">내용 및 평가 기준</label>
+              <textarea class="form-control" name="content" rows="3" placeholder="평가 내용 및 분량을 입력하세요">${esc(target?.content || '')}</textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">준비 사항</label>
+              <input type="text" class="form-control" name="materials" value="${esc(target?.materials || '')}" placeholder="예: 출력물, 공학용 계산기" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">참고 링크 (URL)</label>
+              <input type="url" class="form-control" name="link" value="${esc(target?.link || '')}" placeholder="https://..." />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-primary">저장하기</button>
+            </div>
+          </form>
+        `);
+        break;
+      }
+
+      case 'delete-ass':
+        state.assessments = state.assessments.filter(a => a.id !== actEl.dataset.id);
+        saveData();
+        render();
+        toast('수행평가가 삭제되었습니다.');
+        break;
+
+      case 'open-exam-modal':
+        openModal('새 시험 일정 등록', `
+          <form id="exam-form">
+            <div class="form-group">
+              <label class="form-label">시험명 *</label>
+              <input type="text" class="form-control" name="title" required placeholder="예: 2학기 기말고사" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">시험 시작일 (D-DAY 기준) *</label>
+              <input type="date" class="form-control" name="date" required value="${addDays(getTodayStr(), 14)}" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-primary">등록하기</button>
+            </div>
+          </form>
+        `);
+        break;
+
+      case 'delete-exam':
+        state.exams = state.exams.filter(ex => ex.id !== actEl.dataset.examId);
+        saveData();
+        render();
+        toast('시험 일정이 삭제되었습니다.');
+        break;
+
+      case 'open-exam-sub-modal':
+      case 'edit-exam-sub': {
+        const exam = state.exams.find(ex => ex.id === actEl.dataset.examId);
+        const sub = action === 'edit-exam-sub' ? exam?.subjects.find(s => s.id === actEl.dataset.subId) : null;
+        openModal(sub ? '과목 시험 범위 수정' : '시험 과목 및 범위 추가', `
+          <form id="exam-sub-form" data-exam-id="${actEl.dataset.examId}" data-sub-id="${sub ? sub.id : ''}">
+            <div class="grid-2" style="gap:10px;margin-bottom:14px;">
+              <div>
+                <label class="form-label">과목명 *</label>
+                <input type="text" class="form-control" name="subject" list="subj-list" required value="${esc(sub?.subject || '')}" placeholder="선택 또는 입력" />
+                <datalist id="subj-list">${PRESET_SUBJECTS.map(s => `<option value="${s}">`).join('')}</datalist>
+              </div>
+              <div>
+                <label class="form-label">해당 과목 시험일</label>
+                <input type="date" class="form-control" name="examDate" value="${sub?.examDate || exam?.date || getTodayStr()}" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">시험 범위 *</label>
+              <textarea class="form-control" name="scope" rows="3" required placeholder="교과서 페이지, 프린트 범위 등을 입력하세요">${esc(sub?.scope || '')}</textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">현재 공부 진행률 (%)</label>
+              <input type="number" class="form-control" name="progress" min="0" max="100" value="${sub?.progress ?? 0}" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-primary">저장하기</button>
+            </div>
+          </form>
+        `);
+        break;
+      }
+
+      case 'delete-exam-sub': {
+        const exam = state.exams.find(ex => ex.id === actEl.dataset.examId);
+        if (exam) {
+          exam.subjects = exam.subjects.filter(s => s.id !== actEl.dataset.subId);
+          saveData();
+          render();
+        }
+        break;
+      }
+
+      case 'select-group':
+        ui.selectedGroupId = actEl.dataset.id;
+        render();
+        break;
+
+      case 'open-group-modal':
+      case 'edit-group': {
+        const gp = action === 'edit-group' ? state.groups.find(g => g.id === actEl.dataset.id) : null;
+        openModal(gp ? '조별 프로젝트 수정' : '새 조별 프로젝트 생성', `
+          <form id="group-form" data-edit-id="${gp ? gp.id : ''}">
+            <div class="form-group">
+              <label class="form-label">프로젝트 이름 *</label>
+              <input type="text" class="form-control" name="title" required value="${esc(gp?.title || '')}" placeholder="예: 기후 위기 대응 도시 설계" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">과목 *</label>
+              <input type="text" class="form-control" name="subject" list="subj-list" required value="${esc(gp?.subject || '')}" placeholder="과목 선택 또는 입력" />
+              <datalist id="subj-list">${PRESET_SUBJECTS.map(s => `<option value="${s}">`).join('')}</datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label">주제 및 진행 내용 *</label>
+              <textarea class="form-control" name="topic" rows="3" required placeholder="조별 과제의 주제와 목표를 기록하세요">${esc(gp?.topic || '')}</textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-primary">저장하기</button>
+            </div>
+          </form>
+        `);
+        break;
+      }
+
+      case 'delete-group':
+        state.groups = state.groups.filter(g => g.id !== actEl.dataset.id);
+        ui.selectedGroupId = state.groups[0]?.id || null;
+        saveData();
+        render();
+        toast('조별 프로젝트가 삭제되었습니다.');
+        break;
+
+      case 'set-stage': {
+        const gp = state.groups.find(g => g.id === actEl.dataset.id);
+        if (gp) {
+          gp.currentStage = Number(actEl.dataset.stage);
+          saveData();
+          render();
+        }
+        break;
+      }
+
+      case 'edit-stages': {
+        const gp = state.groups.find(g => g.id === actEl.dataset.id);
+        if (gp) {
+          openModal('진행 단계 수정 (쉼표로 구분)', `
+            <form id="stages-form" data-group-id="${gp.id}">
+              <div class="form-group">
+                <label class="form-label">단계 목록 (쉼표 , 로 구분하여 입력)</label>
+                <input type="text" class="form-control" name="stages" required value="${esc(gp.stages.join(', '))}" />
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+                <button type="submit" class="btn btn-primary">적용하기</button>
+              </div>
+            </form>
+          `);
+        }
+        break;
+      }
+
+      case 'open-member-modal':
+      case 'edit-member': {
+        const gp = state.groups.find(g => g.id === actEl.dataset.groupId);
+        const mem = action === 'edit-member' ? gp?.members.find(m => m.id === actEl.dataset.memberId) : null;
+        openModal(mem ? '조원 정보 수정' : '조원 추가', `
+          <form id="member-form" data-group-id="${actEl.dataset.groupId}" data-member-id="${mem ? mem.id : ''}">
+            <div class="form-group">
+              <label class="form-label">조원 이름 *</label>
+              <input type="text" class="form-control" name="name" required value="${esc(mem?.name || '')}" placeholder="예: 이서연" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">담당 역할 *</label>
+              <input type="text" class="form-control" name="role" required value="${esc(mem?.role || '')}" placeholder="예: 자료 조사 및 PPT 제작" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-primary">저장하기</button>
+            </div>
+          </form>
+        `);
+        break;
+      }
+
+      case 'delete-member': {
+        const gp = state.groups.find(g => g.id === actEl.dataset.groupId);
+        if (gp) {
+          gp.members = gp.members.filter(m => m.id !== actEl.dataset.memberId);
+          saveData();
+          render();
+        }
+        break;
+      }
+
+      case 'open-gtask-modal': {
+        const gp = state.groups.find(g => g.id === actEl.dataset.groupId);
+        if (!gp) break;
+        if (gp.members.length === 0) {
+          toast('먼저 조원을 등록해 주세요.', 'error');
+          break;
+        }
+        openModal('조원 담당 업무 추가', `
+          <form id="gtask-form" data-group-id="${gp.id}">
+            <div class="form-group">
+              <label class="form-label">담당 조원</label>
+              <select class="form-control" name="memberId">
+                ${gp.members.map(m => `<option value="${m.id}">${esc(m.name)} (${esc(m.role)})</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">담당 업무 내용 *</label>
+              <input type="text" class="form-control" name="title" required placeholder="예: 설문 결과 그래프 정리하기" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-primary">배정하기</button>
+            </div>
+          </form>
+        `);
+        break;
+      }
+
+      case 'delete-gtask': {
+        const gp = state.groups.find(g => g.id === actEl.dataset.groupId);
+        if (gp) {
+          gp.tasks = gp.tasks.filter(t => t.id !== actEl.dataset.taskId);
+          saveData();
+          render();
+        }
+        break;
+      }
+
+      case 'open-drive-modal':
+      case 'edit-drive': {
+        const gp = state.groups.find(g => g.id === actEl.dataset.groupId);
+        const drv = action === 'edit-drive' ? gp?.drive.find(d => d.id === actEl.dataset.driveId) : null;
+        openModal(drv ? '공유 자료 수정' : '공유 드라이브 자료/회의록 추가', `
+          <form id="drive-form" data-group-id="${actEl.dataset.groupId}" data-drive-id="${drv ? drv.id : ''}">
+            <div class="form-group">
+              <label class="form-label">자료 제목 *</label>
+              <input type="text" class="form-control" name="title" required value="${esc(drv?.title || '')}" placeholder="예: 공유 발표 PPT 링크 / 회의록" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">작성자</label>
+              <input type="text" class="form-control" name="author" value="${esc(drv?.author || state.settings.userName || '')}" placeholder="작성자 이름" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">공유 링크 URL (선택)</label>
+              <input type="url" class="form-control" name="url" value="${esc(drv?.url || '')}" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">내용 및 메모</label>
+              <textarea class="form-control" name="note" rows="3" placeholder="자료 요약이나 회의 내용을 함께 정리하세요">${esc(drv?.note || '')}</textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-primary">저장하기</button>
+            </div>
+          </form>
+        `);
+        break;
+      }
+
+      case 'delete-drive': {
+        const gp = state.groups.find(g => g.id === actEl.dataset.groupId);
+        if (gp) {
+          gp.drive = gp.drive.filter(d => d.id !== actEl.dataset.driveId);
+          saveData();
+          render();
+        }
+        break;
+      }
+
+      case 'open-tt-cell': {
+        const day = actEl.dataset.day;
+        const period = Number(actEl.dataset.period);
+        const cur = (state.timetable[day] || [])[period] || '';
+        openModal(`${day}요일 ${period + 1}교시 과목 선택`, `
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+            ${PRESET_SUBJECTS.map(s => {
+              const c = getSubjectColor(s);
+              return `<button type="button" class="btn btn-sm" style="background:${c.bg};color:${c.text};" data-action="set-tt-preset" data-day="${day}" data-period="${period}" data-subject="${s}">${s}</button>`;
+            }).join('')}
+            <button type="button" class="btn btn-outline btn-sm" data-action="set-tt-preset" data-day="${day}" data-period="${period}" data-subject="">비우기(공강)</button>
+          </div>
+          <form id="tt-custom-form" data-day="${day}" data-period="${period}" style="display:flex;gap:8px;">
+            <input type="text" class="form-control" name="customSubject" value="${esc(cur)}" placeholder="기타 과목명 직접 입력 (블랙 배지)" />
+            <button type="submit" class="btn btn-primary">적용</button>
+          </form>
+        `);
+        break;
+      }
+
+      case 'set-tt-preset': {
+        const day = actEl.dataset.day;
+        const p = Number(actEl.dataset.period);
+        if (!state.timetable[day]) state.timetable[day] = ['','','','','','',''];
+        state.timetable[day][p] = actEl.dataset.subject;
+        saveData();
+        closeModal();
+        render();
+        toast(`${day}요일 ${p + 1}교시 과목이 저장되었습니다.`);
+        break;
+      }
+
+      case 'open-subj-supply-modal': {
+        const preSubj = actEl.dataset.subject || '';
+        openModal('과목별 기본 준비물 등록', `
+          <form id="subj-supply-form">
+            <div class="form-group">
+              <label class="form-label">과목명 *</label>
+              <input type="text" class="form-control" name="subject" list="subj-list" required value="${esc(preSubj)}" placeholder="과목 선택 또는 입력" />
+              <datalist id="subj-list">${PRESET_SUBJECTS.map(s => `<option value="${s}">`).join('')}</datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label">기본 준비물 이름 *</label>
+              <input type="text" class="form-control" name="item" required placeholder="예: 교과서, 체육복, 컴퍼스" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-primary">등록하기</button>
+            </div>
+          </form>
+        `);
+        break;
+      }
+
+      case 'remove-subj-supply': {
+        const s = actEl.dataset.subject;
+        const item = actEl.dataset.item;
+        if (state.subjectSupplies[s]) {
+          state.subjectSupplies[s] = state.subjectSupplies[s].filter(x => x !== item);
+          saveData();
+          render();
+        }
+        break;
+      }
+
+      case 'supply-today':
+        ui.supplyDate = getTodayStr();
+        render();
+        break;
+
+      case 'supply-prev-day':
+        ui.supplyDate = addDays(ui.supplyDate, -1);
+        render();
+        break;
+
+      case 'supply-next-day':
+        ui.supplyDate = addDays(ui.supplyDate, 1);
+        render();
+        break;
+
+      case 'delete-custom-supply': {
+        const dStr = actEl.dataset.date;
+        if (state.dailySupplies[dStr]) {
+          state.dailySupplies[dStr].custom = state.dailySupplies[dStr].custom.filter(c => c.id !== actEl.dataset.id);
+          saveData();
+          render();
+        }
+        break;
+      }
+
+      case 'generate-ai-plan':
+        generateAIPlan(false);
+        break;
+
+      case 'open-reschedule-modal': {
+        const now = new Date();
+        const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        openModal('일정 밀림 스마트 재조정', `
+          <form id="reschedule-form">
+            <p style="font-size:13px;color:#475569;margin-bottom:14px;">
+              입력한 기준 시각부터 <strong>아직 완료하지 못한 학습 일정</strong>만 남은 가용 시간 안에 자동으로 압축 재배치합니다.
+            </p>
+            <div class="form-group">
+              <label class="form-label">재시작 기준 시각</label>
+              <input type="time" class="form-control" name="startTime" required value="${nowStr}" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-warning">지금 재조정하기</button>
+            </div>
+          </form>
+        `);
+        break;
+      }
+
+      case 'open-fixed-modal':
+        openModal('고정 일정 추가 (학원, 식사 등)', `
+          <form id="fixed-form">
+            <div class="form-group">
+              <label class="form-label">일정 이름 *</label>
+              <input type="text" class="form-control" name="title" required placeholder="예: 영어 학원, 저녁 식사" />
+            </div>
+            <div class="grid-2" style="gap:10px;margin-bottom:14px;">
+              <div>
+                <label class="form-label">시작 시간 *</label>
+                <input type="time" class="form-control" name="start" required value="18:30" />
+              </div>
+              <div>
+                <label class="form-label">종료 시간 *</label>
+                <input type="time" class="form-control" name="end" required value="19:30" />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-primary">추가하기</button>
+            </div>
+          </form>
+        `);
+        break;
+
+      case 'delete-fixed':
+        state.planner.config.fixedBlocks = state.planner.config.fixedBlocks.filter(f => f.id !== actEl.dataset.id);
+        saveData();
+        render();
+        break;
+
+      case 'open-manual-plan-modal':
+        openModal('학습 일정 직접 추가', `
+          <form id="manual-plan-form">
+            <div class="grid-2" style="gap:10px;margin-bottom:14px;">
+              <div>
+                <label class="form-label">시작 시간 *</label>
+                <input type="time" class="form-control" name="start" required value="19:00" />
+              </div>
+              <div>
+                <label class="form-label">종료 시간 *</label>
+                <input type="time" class="form-control" name="end" required value="19:50" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">과목 *</label>
+              <input type="text" class="form-control" name="subject" list="subj-list" required placeholder="과목 선택 또는 입력" />
+              <datalist id="subj-list">${PRESET_SUBJECTS.map(s => `<option value="${s}">`).join('')}</datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label">학습 내용 *</label>
+              <input type="text" class="form-control" name="title" required placeholder="예: 영어 단어 50개 암기" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">시험 범위 / 세부 메모</label>
+              <input type="text" class="form-control" name="scope" placeholder="예: 교과서 5과 핵심 어휘" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modal-close-btn">취소</button>
+              <button type="submit" class="btn btn-primary">추가하기</button>
+            </div>
+          </form>
+        `);
+        break;
+
+      case 'delete-planner-task':
+        state.planner.tasks = state.planner.tasks.filter(t => t.id !== actEl.dataset.id);
+        if (ui.timer.taskId === actEl.dataset.id) {
+          stopTimer();
+          ui.timer.taskId = null;
+        }
+        saveData();
+        render();
+        break;
+
+      case 'start-task-timer': {
+        const t = state.planner.tasks.find(x => x.id === actEl.dataset.id);
+        if (t) {
+          const mins = Math.max(5, timeToMins(t.end) - timeToMins(t.start));
+          ui.timer.taskId = t.id;
+          ui.timer.totalSec = mins * 60;
+          ui.timer.remainSec = mins * 60;
+          startTimerLoop();
+          render();
+          toast(`'${t.title}' 타이머를 시작합니다.`);
+        }
+        break;
+      }
+
+      case 'timer-preset': {
+        stopTimer();
+        const m = Number(actEl.dataset.mins) || 50;
+        ui.timer.taskId = null;
+        ui.timer.totalSec = m * 60;
+        ui.timer.remainSec = m * 60;
+        render();
+        break;
+      }
+
+      case 'timer-toggle':
+        if (ui.timer.running) {
+          stopTimer();
+        } else {
+          if (ui.timer.remainSec <= 0) ui.timer.remainSec = ui.timer.totalSec;
+          startTimerLoop();
+        }
+        render();
+        break;
+
+      case 'timer-reset':
+        stopTimer();
+        ui.timer.remainSec = ui.timer.totalSec;
+        render();
+        break;
+
+      case 'timer-complete-task':
+        if (ui.timer.taskId) {
+          const t = state.planner.tasks.find(x => x.id === ui.timer.taskId);
+          if (t) t.completed = true;
+          stopTimer();
+          ui.timer.taskId = null;
+          saveData();
+          render();
+          toast('학습 일정을 완료 처리했습니다!');
+        }
+        break;
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+
+    if (el.id === 'settings-tutorial-auto-chk') {
+      state.settings.tutorialDismissed = !el.checked;
+      saveData();
+      render();
+      toast(el.checked ? '앱 접속 시 튜토리얼이 자동으로 표시됩니다.' : '튜토리얼 자동 표시가 꺼졌습니다.');
+      return;
+    }
+
+    if (el.id === 'supply-date-picker' && el.value) {
+      ui.supplyDate = el.value;
+      render();
+      return;
+    }
+
+    if (el.id === 'cfg-start' || el.id === 'cfg-end' || el.id === 'cfg-ratio' || el.id === 'cfg-exam-note') {
+      const sEl = document.getElementById('cfg-start');
+      const eEl = document.getElementById('cfg-end');
+      const rEl = document.getElementById('cfg-ratio');
+      const nEl = document.getElementById('cfg-exam-note');
+      if (sEl) state.planner.config.startTime = sEl.value;
+      if (eEl) state.planner.config.endTime = eEl.value;
+      if (rEl) {
+        const [sm, bm] = rEl.value.split('-').map(Number);
+        state.planner.config.studyMins = sm;
+        state.planner.config.breakMins = bm;
+      }
+      if (nEl) state.planner.config.examNote = nEl.value;
+      saveData();
+      return;
+    }
+
+    const action = el.dataset.action;
+    if (!action) return;
+
+    if (action === 'toggle-supply') {
+      const dStr = el.dataset.date;
+      const id = el.dataset.id;
+      const kind = el.dataset.kind;
+      if (!state.dailySupplies[dStr]) state.dailySupplies[dStr] = { checkedAuto: [], custom: [] };
+      const rec = state.dailySupplies[dStr];
+      if (kind === 'auto') {
+        const idx = rec.checkedAuto.indexOf(id);
+        if (idx > -1) rec.checkedAuto.splice(idx, 1);
+        else rec.checkedAuto.push(id);
+      } else {
+        const item = rec.custom.find(c => c.id === id);
+        if (item) item.completed = !item.completed;
+      }
+      saveData();
+      render();
+    } else if (action === 'toggle-ass') {
+      const a = state.assessments.find(x => x.id === el.dataset.id);
+      if (a) {
+        a.completed = !a.completed;
+        saveData();
+        render();
+      }
+    } else if (action === 'range-exam-progress') {
+      const ex = state.exams.find(x => x.id === el.dataset.examId);
+      const sub = ex?.subjects.find(s => s.id === el.dataset.subId);
+      if (sub) {
+        sub.progress = Number(el.value);
+        saveData();
+        render();
+      }
+    } else if (action === 'toggle-gtask') {
+      const gp = state.groups.find(g => g.id === el.dataset.groupId);
+      const t = gp?.tasks.find(x => x.id === el.dataset.taskId);
+      if (t) {
+        t.completed = !t.completed;
+        saveData();
+        render();
+      }
+    } else if (action === 'toggle-planner-task') {
+      const t = state.planner.tasks.find(x => x.id === el.dataset.id);
+      if (t) {
+        t.completed = !t.completed;
+        saveData();
+        render();
+      }
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const fd = new FormData(form);
+
+    if (form.id === 'settings-form') {
+      state.settings.userName = (fd.get('userName') || '').toString().trim();
+      state.settings.apiKey = (fd.get('apiKey') || '').toString().trim();
+      saveData();
+      closeModal();
+      render();
+      toast('설정이 저장되었습니다.');
+    } else if (form.id === 'ass-form') {
+      const editId = form.dataset.editId;
+      const payload = {
+        title: fd.get('title').toString().trim(),
+        subject: fd.get('subject').toString().trim(),
+        dueDate: fd.get('dueDate').toString(),
+        content: fd.get('content').toString().trim(),
+        materials: fd.get('materials').toString().trim(),
+        link: fd.get('link').toString().trim()
+      };
+      if (editId) {
+        const idx = state.assessments.findIndex(a => a.id === editId);
+        if (idx > -1) state.assessments[idx] = { ...state.assessments[idx], ...payload };
+        toast('수행평가가 수정되었습니다.');
+      } else {
+        state.assessments.push({ id: uid('ass'), ...payload, completed: false });
+        toast('새 수행평가가 등록되었습니다.');
+      }
+      saveData();
+      closeModal();
+      render();
+    } else if (form.id === 'exam-form') {
+      state.exams.push({
+        id: uid('exam'),
+        title: fd.get('title').toString().trim(),
+        date: fd.get('date').toString(),
+        subjects: []
+      });
+      saveData();
+      closeModal();
+      render();
+      toast('새 시험 일정이 등록되었습니다.');
+    } else if (form.id === 'exam-sub-form') {
+      const exam = state.exams.find(ex => ex.id === form.dataset.examId);
+      const subId = form.dataset.subId;
+      if (exam) {
+        const payload = {
+          subject: fd.get('subject').toString().trim(),
+          examDate: fd.get('examDate').toString(),
+          scope: fd.get('scope').toString().trim(),
+          progress: Math.min(100, Math.max(0, Number(fd.get('progress')) || 0))
+        };
+        if (subId) {
+          const idx = exam.subjects.findIndex(s => s.id === subId);
+          if (idx > -1) exam.subjects[idx] = { ...exam.subjects[idx], ...payload };
+        } else {
+          exam.subjects.push({ id: uid('es'), ...payload });
+        }
+        saveData();
+        closeModal();
+        render();
+        toast('과목 시험 범위가 저장되었습니다.');
+      }
+    } else if (form.id === 'group-form') {
+      const editId = form.dataset.editId;
+      const payload = {
+        title: fd.get('title').toString().trim(),
+        subject: fd.get('subject').toString().trim(),
+        topic: fd.get('topic').toString().trim()
+      };
+      if (editId) {
+        const gp = state.groups.find(g => g.id === editId);
+        if (gp) Object.assign(gp, payload);
+        toast('프로젝트 정보가 수정되었습니다.');
+      } else {
+        const newId = uid('gp');
+        const initialMembers = state.settings.userName
+          ? [{ id: uid('gm'), name: state.settings.userName, role: '조장' }]
+          : [];
+        state.groups.push({
+          id: newId,
+          ...payload,
+          stages: ['주제 선정', '자료 조사', '발표자료 제작', '최종 완료'],
+          currentStage: 0,
+          members: initialMembers,
+          tasks: [],
+          drive: []
+        });
+        ui.selectedGroupId = newId;
+        toast('새 조별 프로젝트가 생성되었습니다.');
+      }
+      saveData();
+      closeModal();
+      render();
+    } else if (form.id === 'stages-form') {
+      const gp = state.groups.find(g => g.id === form.dataset.groupId);
+      const arr = fd.get('stages').toString().split(',').map(s => s.trim()).filter(Boolean);
+      if (gp && arr.length > 0) {
+        gp.stages = arr;
+        gp.currentStage = Math.min(gp.currentStage, arr.length - 1);
+        saveData();
+        closeModal();
+        render();
+        toast('진행 단계가 수정되었습니다.');
+      }
+    } else if (form.id === 'member-form') {
+      const gp = state.groups.find(g => g.id === form.dataset.groupId);
+      const mId = form.dataset.memberId;
+      if (gp) {
+        const name = fd.get('name').toString().trim();
+        const role = fd.get('role').toString().trim();
+        if (mId) {
+          const m = gp.members.find(x => x.id === mId);
+          if (m) { m.name = name; m.role = role; }
+        } else {
+          gp.members.push({ id: uid('gm'), name, role });
+        }
+        saveData();
+        closeModal();
+        render();
+      }
+    } else if (form.id === 'gtask-form') {
+      const gp = state.groups.find(g => g.id === form.dataset.groupId);
+      if (gp) {
+        gp.tasks.push({
+          id: uid('gt'),
+          memberId: fd.get('memberId').toString(),
+          title: fd.get('title').toString().trim(),
+          completed: false
+        });
+        saveData();
+        closeModal();
+        render();
+      }
+    } else if (form.id === 'drive-form') {
+      const gp = state.groups.find(g => g.id === form.dataset.groupId);
+      const dId = form.dataset.driveId;
+      if (gp) {
+        const payload = {
+          title: fd.get('title').toString().trim(),
+          author: fd.get('author').toString().trim(),
+          url: fd.get('url').toString().trim(),
+          note: fd.get('note').toString().trim()
+        };
+        if (dId) {
+          const d = gp.drive.find(x => x.id === dId);
+          if (d) Object.assign(d, payload);
+        } else {
+          gp.drive.push({ id: uid('gd'), ...payload });
+        }
+        saveData();
+        closeModal();
+        render();
+        toast('공유 드라이브에 저장되었습니다.');
+      }
+    } else if (form.id === 'tt-custom-form') {
+      const day = form.dataset.day;
+      const p = Number(form.dataset.period);
+      if (!state.timetable[day]) state.timetable[day] = ['','','','','','',''];
+      state.timetable[day][p] = fd.get('customSubject').toString().trim();
+      saveData();
+      closeModal();
+      render();
+      toast('시간표가 수정되었습니다.');
+    } else if (form.id === 'subj-supply-form') {
+      const subj = fd.get('subject').toString().trim();
+      const item = fd.get('item').toString().trim();
+      if (subj && item) {
+        if (!state.subjectSupplies[subj]) state.subjectSupplies[subj] = [];
+        if (!state.subjectSupplies[subj].includes(item)) state.subjectSupplies[subj].push(item);
+        saveData();
+        closeModal();
+        render();
+        toast(`[${subj}] 기본 준비물이 등록되었습니다.`);
+      }
+    } else if (form.id === 'custom-supply-form') {
+      const text = fd.get('customText').toString().trim();
+      if (text) {
+        if (!state.dailySupplies[ui.supplyDate]) state.dailySupplies[ui.supplyDate] = { checkedAuto: [], custom: [] };
+        state.dailySupplies[ui.supplyDate].custom.push({ id: uid('cs'), text, completed: false });
+        saveData();
+        render();
+      }
+    } else if (form.id === 'reschedule-form') {
+      const st = fd.get('startTime').toString();
+      closeModal();
+      generateAIPlan(true, st);
+    } else if (form.id === 'fixed-form') {
+      state.planner.config.fixedBlocks.push({
+        id: uid('fb'),
+        title: fd.get('title').toString().trim(),
+        start: fd.get('start').toString(),
+        end: fd.get('end').toString()
+      });
+      saveData();
+      closeModal();
+      render();
+      toast('고정 일정이 추가되었습니다.');
+    } else if (form.id === 'manual-plan-form') {
+      state.planner.tasks.push({
+        id: uid('pt'),
+        start: fd.get('start').toString(),
+        end: fd.get('end').toString(),
+        type: 'study',
+        subject: fd.get('subject').toString().trim(),
+        title: fd.get('title').toString().trim(),
+        scope: fd.get('scope').toString().trim(),
+        completed: false
+      });
+      state.planner.tasks.sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
+      saveData();
+      closeModal();
+      render();
+      toast('학습 일정이 추가되었습니다.');
+    }
+  });
+
+  // =========================================================================
+  // 14. 메인 렌더 함수 및 초기화
+  // =========================================================================
+  function render() {
+    const root = document.getElementById('app-root');
+    if (!root) return;
+
+    if (ui.tab === 'home') root.innerHTML = renderHome();
+    else if (ui.tab === 'assessments') root.innerHTML = renderAssessmentsTab();
+    else if (ui.tab === 'groups') root.innerHTML = renderGroupsTab();
+    else if (ui.tab === 'timetable') root.innerHTML = renderTimetableTab();
+    else if (ui.tab === 'planner') root.innerHTML = renderPlannerTab();
+    else if (ui.tab === 'settings') root.innerHTML = renderSettingsTab();
+
+    updateSidebarProgress();
+  }
+
+  const mobileBadge = document.getElementById('mobile-date-badge');
+  if (mobileBadge) {
+    mobileBadge.textContent = formatKrDate(getTodayStr());
+  }
+  render();
+
+  if (!state.settings.tutorialDismissed) {
+    openTutorialModal(0);
+  }
+})();
+</script>
+</body>
+</html>
